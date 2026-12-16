@@ -21,7 +21,6 @@ import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.AlertDialog
@@ -61,6 +60,15 @@ import com.example.ui.components.formatDateTime
 import com.example.ui.components.licenseLabel
 import com.example.ui.viewmodel.ProjectDetailUiState
 
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import java.io.File
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProjectDetailScreen(
@@ -71,6 +79,8 @@ fun ProjectDetailScreen(
     onAuthorChanged: (String) -> Unit,
     onTagsChanged: (String) -> Unit,
     onLicenseChanged: (SharingLicense) -> Unit,
+    onCaptureClick: () -> Unit,
+    onDeletePhotoClick: (String) -> Unit,
     onSaveClick: () -> Unit,
     onDuplicateClick: () -> Unit,
     onToggleArchiveClick: () -> Unit,
@@ -390,28 +400,99 @@ fun ProjectDetailScreen(
                     )
                 }
 
-                // Honest v0.0.1 roadmap note for CameraX Capture attachment
+                // CameraX Spatial Capture Action + Captured Original Photos Gallery
+                Button(
+                    onClick = onCaptureClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("project_detail_capture_button"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.CameraAlt,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.capture_start_cta))
+                }
+
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.Top,
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.tertiary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.project_capture_next_version),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = stringResource(R.string.project_captured_photos_title, uiState.capturedPhotos.size),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
+                        if (uiState.capturedPhotos.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.project_no_photos_yet),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                items(uiState.capturedPhotos, key = { it.id }) { asset ->
+                                    Surface(
+                                        shape = MaterialTheme.shapes.small,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                        color = MaterialTheme.colorScheme.surfaceVariant,
+                                        modifier = Modifier.width(128.dp),
+                                    ) {
+                                        Column {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(96.dp),
+                                            ) {
+                                                AsyncImage(
+                                                    model = File(asset.absolutePath),
+                                                    contentDescription = asset.fileName,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier
+                                                        .fillMaxSize()
+                                                        .clip(MaterialTheme.shapes.extraSmall),
+                                                )
+                                                IconButton(
+                                                    onClick = { onDeletePhotoClick(asset.id) },
+                                                    modifier = Modifier
+                                                        .align(Alignment.TopEnd)
+                                                        .minimumInteractiveComponentSize(),
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.Close,
+                                                        contentDescription = stringResource(R.string.project_delete_photo_cd),
+                                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                                    )
+                                                }
+                                            }
+                                            Column(modifier = Modifier.padding(8.dp)) {
+                                                Text(
+                                                    text = "${asset.width}×${asset.height}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    maxLines = 1,
+                                                )
+                                                Text(
+                                                    text = formatBytes(asset.fileSizeBytes),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))

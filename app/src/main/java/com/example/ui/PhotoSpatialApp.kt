@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -52,13 +51,16 @@ import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.NewProjectScreen
 import com.example.ui.screens.ProjectDetailScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.SpatialCaptureScreen
 import com.example.ui.theme.PhotoSpatialTheme
 import com.example.ui.viewmodel.HomeViewModel
 import com.example.ui.viewmodel.LibraryViewModel
 import com.example.ui.viewmodel.NewProjectViewModel
 import com.example.ui.viewmodel.ProjectDetailViewModel
 import com.example.ui.viewmodel.SettingsViewModel
+import com.example.ui.viewmodel.SpatialCaptureViewModel
 import java.util.Locale
+import java.util.concurrent.ExecutorService
 
 private data class TopDestination(
     val route: String,
@@ -95,6 +97,7 @@ private val TopDestinations = listOf(
 @Composable
 fun PhotoSpatialApp(
     container: AppContainer,
+    captureExecutor: ExecutorService,
 ) {
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(
         initialValue = UserSettings(),
@@ -273,10 +276,16 @@ fun PhotoSpatialApp(
                                     onAuthorChanged = vm::updateAuthor,
                                     onTagsChanged = vm::updateTagsText,
                                     onLicenseChanged = vm::updateLicense,
-                                    onCreateClick = vm::createProject,
+                                    onCreateClick = { vm.createProject(openCameraAfterCreate = false) },
+                                    onCreateAndCaptureClick = { vm.createProject(openCameraAfterCreate = true) },
                                     onBackClick = { navController.popBackStack() },
-                                    onProjectCreated = { projectId ->
-                                        navController.navigate(PhotoSpatialRoutes.projectDetail(projectId)) {
+                                    onProjectCreated = { projectId, openCamera ->
+                                        val dest = if (openCamera) {
+                                            PhotoSpatialRoutes.capture(projectId)
+                                        } else {
+                                            PhotoSpatialRoutes.projectDetail(projectId)
+                                        }
+                                        navController.navigate(dest) {
                                             popUpTo(PhotoSpatialRoutes.ROUTE_NEW_PROJECT) {
                                                 inclusive = true
                                             }
@@ -310,6 +319,10 @@ fun PhotoSpatialApp(
                                     onAuthorChanged = vm::updateAuthor,
                                     onTagsChanged = vm::updateTagsText,
                                     onLicenseChanged = vm::updateLicense,
+                                    onCaptureClick = {
+                                        navController.navigate(PhotoSpatialRoutes.capture(projectId))
+                                    },
+                                    onDeletePhotoClick = vm::deletePhoto,
                                     onSaveClick = vm::saveProperties,
                                     onDuplicateClick = vm::duplicateProject,
                                     onToggleArchiveClick = vm::toggleArchive,
@@ -322,6 +335,47 @@ fun PhotoSpatialApp(
                                             }
                                         }
                                     },
+                                )
+                            }
+
+                            composable(
+                                route = PhotoSpatialRoutes.ROUTE_CAPTURE,
+                                arguments = listOf(
+                                    navArgument(PhotoSpatialRoutes.ARG_PROJECT_ID) {
+                                        type = NavType.StringType
+                                    },
+                                ),
+                            ) { entry ->
+                                val projectId = entry.arguments?.getString(PhotoSpatialRoutes.ARG_PROJECT_ID).orEmpty()
+                                val vm: SpatialCaptureViewModel = viewModel(
+                                    key = "capture_$projectId",
+                                    factory = SpatialCaptureViewModel.Factory(
+                                        projectId = projectId,
+                                        projectRepository = container.projectRepository,
+                                        settingsRepository = container.settingsRepository,
+                                    ),
+                                )
+                                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                                SpatialCaptureScreen(
+                                    uiState = uiState,
+                                    captureExecutor = captureExecutor,
+                                    createOutputFile = vm::createPhotoOutputFile,
+                                    onCaptureStarted = vm::onCaptureStarted,
+                                    onPhotoSaved = vm::onPhotoSaved,
+                                    onCaptureFailed = vm::onCaptureFailed,
+                                    onUndoClick = vm::undoLastPhoto,
+                                    onToggleLens = vm::toggleLensFacing,
+                                    onCycleFlash = vm::cycleFlashMode,
+                                    onToggleGhost = vm::toggleGhostOverlay,
+                                    onGhostOpacityChanged = vm::setGhostOpacity,
+                                    onFinishClick = {
+                                        navController.navigate(PhotoSpatialRoutes.projectDetail(projectId)) {
+                                            popUpTo(PhotoSpatialRoutes.ROUTE_CAPTURE) {
+                                                inclusive = true
+                                            }
+                                        }
+                                    },
+                                    onBackClick = { navController.popBackStack() },
                                 )
                             }
                         }

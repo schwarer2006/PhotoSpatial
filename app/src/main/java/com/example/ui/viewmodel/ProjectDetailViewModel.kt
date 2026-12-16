@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.core.data.ProjectRepository
 import com.example.core.domain.model.CaptureSession
+import com.example.core.domain.model.CapturedImageAsset
 import com.example.core.domain.model.SharingLicense
 import com.example.core.domain.model.SpatialProject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +19,7 @@ data class ProjectDetailUiState(
     val isLoading: Boolean = true,
     val project: SpatialProject? = null,
     val sessions: List<CaptureSession> = emptyList(),
+    val capturedPhotos: List<CapturedImageAsset> = emptyList(),
     val integrityVerified: Boolean = false,
     val editName: String = "",
     val editDescription: String = "",
@@ -44,22 +46,28 @@ class ProjectDetailViewModel(
 
     init {
         viewModelScope.launch {
-            val verified = projectRepository.verifyIntegrity(projectId)
             combine(
                 projectRepository.observeProject(projectId),
                 projectRepository.observeSessions(projectId),
-            ) { project, sessions ->
-                project to sessions
-            }.collect { (project, sessions) ->
+                projectRepository.observeProjectImages(projectId),
+            ) { project, sessions, photos ->
+                Triple(project, sessions, photos)
+            }.collect { (project, sessions, photos) ->
+                val verified = if (project != null) {
+                    projectRepository.verifyIntegrity(projectId)
+                } else {
+                    false
+                }
                 _uiState.update { current ->
                     if (project == null) {
-                        current.copy(isLoading = false, project = null, sessions = emptyList())
+                        current.copy(isLoading = false, project = null, sessions = emptyList(), capturedPhotos = emptyList())
                     } else if (!formInitialized) {
                         formInitialized = true
                         current.copy(
                             isLoading = false,
                             project = project,
                             sessions = sessions,
+                            capturedPhotos = photos,
                             integrityVerified = verified,
                             editName = project.name,
                             editDescription = project.description,
@@ -73,6 +81,7 @@ class ProjectDetailViewModel(
                             isLoading = false,
                             project = project,
                             sessions = sessions,
+                            capturedPhotos = photos,
                             integrityVerified = verified,
                         )
                     }
@@ -160,6 +169,12 @@ class ProjectDetailViewModel(
             projectRepository.deleteProject(project.id).onSuccess {
                 _uiState.update { it.copy(deleted = true) }
             }
+        }
+    }
+
+    fun deletePhoto(assetId: String) {
+        viewModelScope.launch {
+            projectRepository.deleteCapturedPhoto(projectId, assetId)
         }
     }
 

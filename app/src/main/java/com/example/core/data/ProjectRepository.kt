@@ -1,5 +1,7 @@
 package com.example.core.data
 
+import android.graphics.BitmapFactory
+import android.media.ExifInterface
 import androidx.room.withTransaction
 import com.example.BuildConfig
 import com.example.core.common.AppLogger
@@ -7,16 +9,20 @@ import com.example.core.database.PhotoSpatialDatabase
 import com.example.core.database.SCHEMA_VERSION
 import com.example.core.database.entity.AuditEventEntity
 import com.example.core.database.entity.CaptureSessionEntity
+import com.example.core.database.entity.ImageAssetEntity
 import com.example.core.database.entity.ProjectEntity
 import com.example.core.domain.model.CaptureSession
+import com.example.core.domain.model.CapturedImageAsset
 import com.example.core.domain.model.ProjectStatus
 import com.example.core.domain.model.SharingLicense
+import com.example.core.domain.model.SpatialOrientationSample
 import com.example.core.domain.model.SpatialProject
 import com.example.core.storage.ProjectStorageManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.UUID
 
 interface ProjectRepository {
@@ -25,6 +31,7 @@ interface ProjectRepository {
     fun observeRecentProjects(limit: Int = 5): Flow<List<SpatialProject>>
     fun observeProject(projectId: String): Flow<SpatialProject?>
     fun observeSessions(projectId: String): Flow<List<CaptureSession>>
+    fun observeProjectImages(projectId: String): Flow<List<CapturedImageAsset>>
 
     suspend fun createProject(
         name: String,
@@ -49,6 +56,16 @@ interface ProjectRepository {
         tags: List<String>,
     ): Result<SpatialProject>
 
+    suspend fun prepareOriginalPhotoFile(projectId: String, fileName: String): File
+
+    suspend fun recordCapturedPhoto(
+        projectId: String,
+        photoFile: File,
+        orientation: SpatialOrientationSample,
+    ): Result<CapturedImageAsset>
+
+    suspend fun deleteCapturedPhoto(projectId: String, assetId: String): Result<Unit>
+
     suspend fun duplicateProject(projectId: String): Result<SpatialProject>
     suspend fun setArchived(projectId: String, archived: Boolean): Result<Unit>
     suspend fun deleteProject(projectId: String): Result<Unit>
@@ -63,6 +80,7 @@ class LocalProjectRepository(
     private val projectDao = database.projectDao()
     private val sessionDao = database.captureSessionDao()
     private val auditDao = database.auditEventDao()
+    private val imageAssetDao = database.imageAssetDao()
 
     override fun observeActiveProjects(): Flow<List<SpatialProject>> =
         projectDao.observeActiveProjects().map { list -> list.map { it.toDomain() } }
@@ -78,6 +96,11 @@ class LocalProjectRepository(
 
     override fun observeSessions(projectId: String): Flow<List<CaptureSession>> =
         sessionDao.observeSessionsForProject(projectId).map { list -> list.map { it.toDomain() } }
+
+    override fun observeProjectImages(projectId: String): Flow<List<CapturedImageAsset>> =
+        imageAssetDao.observeAssetsForProject(projectId).map { list ->
+            list.map { entity -> entity.toDomain() }
+        }
 
     override suspend fun createProject(
         name: String,
@@ -202,6 +225,139 @@ class LocalProjectRepository(
         }
     }
 
+    override suspend fun prepareOriginalPhotoFile(projectId: String, fileName: String): File =
+        withContext(Dispatchers.IO) {
+            storageManager.createOriginalPhotoFile(projectId, fileName)
+        }
+
+    override suspend fun recordCapturedPhoto(
+        projectId: String,
+        photoFile: File,
+        orientation: SpatialOrientationSample,
+    ): Result<CapturedImageAsset> = withContext(Dispatchers.IO) {
+        runCatching {
+            require(photoFile.exists() && photoFile.length() > 0L) {
+                "Captured photo file is missing or empty: ${photoFile.name}"
+            }
+            val existingProject = projectDao.getProjectById(projectId)?.toDomain()
+                ?: error("Project not found: $projectId")
+            val sessions = sessionDao.getSessionsForProject(projectId)
+            val sessionId = sessions.lastOrNull()?.id ?: run {
+                val createdSessionId = UUID.randomUUID().toString()
+                sessionDao.insertSession(
+                    CaptureSessionEntity(
+                        id = createdSessionId,
+                        projectId = projectId,
+                        sessionIndex = 1,
+                        label = "Session 1",
+                        notes = "CameraX capture session",
+                        createdAt = System.currentTimeMillis(),
+                    ),
+                )
+                createdSessionId
+            }
+
+            val (width, height, orientationDeg) = readImageDimensionsAndExif(photoFile)
+            val now = System.currentTimeMillis()
+            val assetId = UUID.randomUUID().toString()
+            val relPath = "originals/${photoFile.name}"
+
+            val entity = ImageAssetEntity(
+                id = assetId,
+                projectId = projectId,
+                sessionId = sessionId,
+                fileName = photoFile.name,
+                relativePath = relPath,
+                width = width,
+                height = height,
+                orientationDegrees = orientationDeg,
+                fileSizeBytes = photoFile.length(),
+                qw = orientation.qw,
+                qx = orientation.qx,
+                qy = orientation.qy,
+                qz = orientation.qz,
+                yawDeg = orientation.yawDeg,
+                pitchDeg = orientation.pitchDeg,
+                rollDeg = orientation.rollDeg,
+                sensorAvailable = orientation.sensorAvailable,
+                capturedAt = now,
+            )
+
+            database.withTransaction {
+                imageAssetDao.insertAsset(entity)
+                val newCount = imageAssetDao.countAssetsForProject(projectId)
+                val nextStatus = if (existingProject.status == ProjectStatus.DRAFT) {
+                    ProjectStatus.CAPTURED
+                } else {
+                    existingProject.status
+                }
+                val updatedProject = existingProject.copy(
+                    status = nextStatus,
+                    nodeCount = newCount,
+                    updatedAt = now,
+                )
+                val totalBytes = storageManager.updateManifest(updatedProject)
+                projectDao.updateProject(updatedProject.copy(storageBytes = totalBytes).toEntity())
+                auditDao.insertEvent(
+                    AuditEventEntity(
+                        id = UUID.randomUUID().toString(),
+                        projectId = projectId,
+                        eventType = "PHOTO_CAPTURED",
+                        details = "Captured ${photoFile.name} (${width}x${height}, ${orientationDeg}deg)",
+                        timestamp = now,
+                    ),
+                )
+            }
+            AppLogger.i(TAG, "Recorded captured photo ${photoFile.name} for project $projectId")
+            entity.toDomain()
+        }.onFailure {
+            AppLogger.e(TAG, "Failed to record captured photo for $projectId", it)
+        }
+    }
+
+    override suspend fun deleteCapturedPhoto(projectId: String, assetId: String): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val asset = imageAssetDao.getAssetById(assetId) ?: return@runCatching
+                val file = storageManager.resolveRelativeFile(projectId, asset.relativePath)
+                if (file.exists()) {
+                    file.delete()
+                }
+                val existingProject = projectDao.getProjectById(projectId)?.toDomain()
+                val now = System.currentTimeMillis()
+                database.withTransaction {
+                    imageAssetDao.deleteAssetById(assetId)
+                    if (existingProject != null) {
+                        val remaining = imageAssetDao.countAssetsForProject(projectId)
+                        val nextStatus = if (remaining == 0 && existingProject.status == ProjectStatus.CAPTURED) {
+                            ProjectStatus.DRAFT
+                        } else {
+                            existingProject.status
+                        }
+                        val updated = existingProject.copy(
+                            status = nextStatus,
+                            nodeCount = remaining,
+                            updatedAt = now,
+                        )
+                        val totalBytes = storageManager.updateManifest(updated)
+                        projectDao.updateProject(updated.copy(storageBytes = totalBytes).toEntity())
+                    }
+                    auditDao.insertEvent(
+                        AuditEventEntity(
+                            id = UUID.randomUUID().toString(),
+                            projectId = projectId,
+                            eventType = "PHOTO_DELETED",
+                            details = "Removed ${asset.fileName}",
+                            timestamp = now,
+                        ),
+                    )
+                }
+                AppLogger.i(TAG, "Deleted photo ${asset.fileName} from project $projectId")
+            }.onFailure {
+                AppLogger.e(TAG, "Failed to delete captured photo $assetId", it)
+            }
+        }
+
     override suspend fun duplicateProject(projectId: String): Result<SpatialProject> =
         withContext(Dispatchers.IO) {
             runCatching {
@@ -260,6 +416,24 @@ class LocalProjectRepository(
             storageManager.verifyProjectIntegrity(projectId)
         }
 
+    private fun readImageDimensionsAndExif(file: File): Triple<Int, Int, Int> {
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, opts)
+        val width = opts.outWidth.coerceAtLeast(0)
+        val height = opts.outHeight.coerceAtLeast(0)
+
+        val orientationDeg = runCatching {
+            val exif = ExifInterface(file.absolutePath)
+            when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                else -> 0
+            }
+        }.getOrDefault(0)
+        return Triple(width, height, orientationDeg)
+    }
+
     private fun ProjectEntity.toDomain(): SpatialProject = SpatialProject(
         id = id,
         name = name,
@@ -309,6 +483,29 @@ class LocalProjectRepository(
         label = label,
         notes = notes,
         createdAt = createdAt,
+    )
+
+    private fun ImageAssetEntity.toDomain(): CapturedImageAsset = CapturedImageAsset(
+        id = id,
+        projectId = projectId,
+        sessionId = sessionId,
+        fileName = fileName,
+        absolutePath = storageManager.resolveRelativeFile(projectId, relativePath).absolutePath,
+        width = width,
+        height = height,
+        orientationDegrees = orientationDegrees,
+        fileSizeBytes = fileSizeBytes,
+        orientation = SpatialOrientationSample(
+            qw = qw,
+            qx = qx,
+            qy = qy,
+            qz = qz,
+            yawDeg = yawDeg,
+            pitchDeg = pitchDeg,
+            rollDeg = rollDeg,
+            sensorAvailable = sensorAvailable,
+        ),
+        capturedAt = capturedAt,
     )
 
     companion object {

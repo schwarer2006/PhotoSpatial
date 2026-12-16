@@ -24,6 +24,7 @@ data class NewProjectUiState(
     val isSaving: Boolean = false,
     val saveError: String? = null,
     val createdProjectId: String? = null,
+    val startCaptureAfterCreate: Boolean = false,
 )
 
 class NewProjectViewModel(
@@ -51,7 +52,7 @@ class NewProjectViewModel(
     fun updateTagsText(value: String) = _uiState.update { it.copy(tagsText = value) }
     fun updateLicense(value: SharingLicense) = _uiState.update { it.copy(license = value) }
 
-    fun createProject() {
+    fun createProject(openCameraAfterCreate: Boolean = false) {
         val current = _uiState.value
         if (current.name.isBlank()) {
             _uiState.update { it.copy(nameError = true) }
@@ -72,7 +73,13 @@ class NewProjectViewModel(
             )
             result.fold(
                 onSuccess = { project ->
-                    _uiState.update { it.copy(isSaving = false, createdProjectId = project.id) }
+                    _uiState.update {
+                        it.copy(
+                            isSaving = false,
+                            createdProjectId = project.id,
+                            startCaptureAfterCreate = openCameraAfterCreate,
+                        )
+                    }
                 },
                 onFailure = { error ->
                     _uiState.update {

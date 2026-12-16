@@ -79,3 +79,29 @@ data class UserSettings(
     val themeMode: AppThemeMode = AppThemeMode.DARK,
     val language: AppLanguage = AppLanguage.SYSTEM,
 )
+
+data class SpatialOrientationSample(
+    val qw: Float = 1f,
+    val qx: Float = 0f,
+    val qy: Float = 0f,
+    val qz: Float = 0f,
+    val yawDeg: Float = 0f,
+    val pitchDeg: Float = 0f,
+    val rollDeg: Float = 0f,
+    val sensorAvailable: Boolean = false,
+)
+
+data class CapturedImageAsset(
+    val id: String,
+    val projectId: String,
+    val sessionId: String,
+    val fileName: String,
+    val absolutePath: String,
+    val width: Int,
+    val height: Int,
+    val orientationDegrees: Int,
+    val fileSizeBytes: Long,
+    val orientation: SpatialOrientationSample,
+    val capturedAt: Long,
+)
+

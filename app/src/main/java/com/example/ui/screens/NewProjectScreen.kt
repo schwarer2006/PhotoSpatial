@@ -42,6 +42,11 @@ import com.example.core.domain.model.SharingLicense
 import com.example.ui.components.licenseLabel
 import com.example.ui.viewmodel.NewProjectUiState
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.size
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewProjectScreen(
@@ -53,13 +58,14 @@ fun NewProjectScreen(
     onTagsChanged: (String) -> Unit,
     onLicenseChanged: (SharingLicense) -> Unit,
     onCreateClick: () -> Unit,
+    onCreateAndCaptureClick: () -> Unit,
     onBackClick: () -> Unit,
-    onProjectCreated: (String) -> Unit,
+    onProjectCreated: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(uiState.createdProjectId) {
         uiState.createdProjectId?.let { id ->
-            onProjectCreated(id)
+            onProjectCreated(id, uiState.startCaptureAfterCreate)
         }
     }
 
@@ -200,6 +206,23 @@ fun NewProjectScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Button(
+                onClick = onCreateAndCaptureClick,
+                enabled = !uiState.isSaving,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .testTag("new_project_create_and_capture_button"),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CameraAlt,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = stringResource(R.string.capture_create_and_start))
+            }
+
+            OutlinedButton(
                 onClick = onCreateClick,
                 enabled = !uiState.isSaving,
                 modifier = Modifier

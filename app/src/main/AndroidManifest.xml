@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Offline-First v0.0.1: Zero network or dangerous permissions required in this foundation release. -->
-    <!-- Future v0.0.2+ releases will declare CAMERA, RECORD_AUDIO, and optional LOCATION on demand. -->
+    <!-- Hardware feature optional so devices without cameras can still inspect projects -->
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <application
         android:name=".PhotoSpatialApplication"

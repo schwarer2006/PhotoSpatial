@@ -21,8 +21,8 @@
     <string name="home_empty_recent_title">No projects yet</string>
     <string name="home_empty_recent_body">Create your first local PhotoSpatial project to organize spatial sessions and metadata offline.</string>
     <string name="home_offline_badge">Offline-First • Local SQLite</string>
-    <string name="home_roadmap_title">Foundation Release v0.0.1</string>
-    <string name="home_roadmap_body">Project persistence, brand architecture, and settings are active. CameraX capture engine launches in v0.0.2.</string>
+    <string name="home_roadmap_title">Spatial Capture Release v0.0.2</string>
+    <string name="home_roadmap_body">CameraX spatial capture, IMU quaternion logging, and ghost overlay are active. Local spatial graph stitching follows in v0.0.3.</string>
 
     <!-- New Project Screen -->
     <string name="new_project_title">new project</string>
@@ -111,7 +111,7 @@
     <string name="settings_restore_defaults">Restore defaults</string>
     <string name="settings_restore_defaults_desc">Reset all preferences to factory values</string>
     <string name="settings_offline_notice">Zero telemetry. No cloud account required. All project data remains strictly on your device.</string>
-    <string name="settings_version_label">PhotoSpatial v%1$s (Phase 0 Foundation)</string>
+    <string name="settings_version_label">PhotoSpatial v%1$s (Offline Spatial Engine)</string>
 
     <!-- Licenses -->
     <string name="license_cc_by_nc_nd">Attribution, Non-commercial, No Derivatives</string>
@@ -129,4 +129,25 @@
     <string name="common_on">on</string>
     <string name="common_off">off</string>
     <string name="common_close">Close</string>
+
+    <!-- CameraX Spatial Capture (v0.0.2) -->
+    <string name="capture_screen_title">spatial capture</string>
+    <string name="capture_start_cta">Capture Spatial Photos</string>
+    <string name="capture_create_and_start">Create &amp; Start Camera</string>
+    <string name="capture_permission_title">Camera access required</string>
+    <string name="capture_permission_body">PhotoSpatial needs camera access to capture original full-resolution spatial photos locally on your device.</string>
+    <string name="capture_permission_grant">Allow Camera</string>
+    <string name="capture_camera_unavailable">Camera hardware is unavailable on this device or could not be initialized.</string>
+    <string name="capture_shutter_cd">Capture spatial photo</string>
+    <string name="capture_undo_cd">Undo last photo</string>
+    <string name="capture_finish_cd">Finish capture session</string>
+    <string name="capture_switch_lens_cd">Switch front or back camera</string>
+    <string name="capture_flash_cd">Toggle flash mode</string>
+    <string name="capture_ghost_cd">Toggle previous frame ghost overlay</string>
+    <string name="capture_ghost_opacity">Ghost overlay %1$d%%</string>
+    <string name="capture_hint_ready">Align edges with the green frame and tap shutter</string>
+    <string name="capture_photos_count">%1$d photos</string>
+    <string name="project_captured_photos_title">Captured Original Photos (%1$d)</string>
+    <string name="project_no_photos_yet">No original photos captured yet. Open CameraX capture to add frames to this spatial workspace.</string>
+    <string name="project_delete_photo_cd">Delete captured photo</string>
 </resources>

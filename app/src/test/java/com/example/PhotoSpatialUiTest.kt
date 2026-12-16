@@ -3,7 +3,6 @@ package com.example
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,7 +22,7 @@ class PhotoSpatialUiTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun `navigate home library settings and create persistent project`() {
+    fun `navigate home new project camerax capture library and settings`() {
         composeRule.waitForIdle()
 
         // Home screen displays primary New Project card
@@ -45,7 +44,22 @@ class PhotoSpatialUiTest {
 
         composeRule.onNodeWithTag("project_detail_save_button").performScrollTo().assertIsDisplayed()
 
-        // Navigate back to Home -> Library -> verify saved project appears -> Settings
+        // Navigate into CameraX Spatial Capture screen and verify runtime permission flow renders
+        composeRule.onNodeWithTag("project_detail_capture_button").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("capture_back_button").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("capture_grant_permission_button").assertIsDisplayed()
+        composeRule.onNodeWithTag("capture_shutter_button").assertIsDisplayed()
+
+        // Navigate back from Capture -> Project Detail -> Home -> Library -> Settings
+        composeRule.onNodeWithTag("capture_back_button").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("project_detail_back_button").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+
         composeRule.onNodeWithTag("project_detail_back_button").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithTag("nav_library").fetchSemanticsNodes().isNotEmpty()

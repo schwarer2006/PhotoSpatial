@@ -81,6 +81,26 @@ class ProjectStorageManager(private val appContext: Context) {
         return expected == actual
     }
 
+    fun createOriginalPhotoFile(projectId: String, fileName: String): File {
+        val projectDir = resolveProjectDir(projectId)
+        val originalsDir = File(projectDir, "originals").apply { mkdirs() }
+        val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        val target = File(originalsDir, safeName).canonicalFile
+        require(target.parentFile == originalsDir.canonicalFile) {
+            "Path traversal blocked for fileName=$fileName"
+        }
+        return target
+    }
+
+    fun resolveRelativeFile(projectId: String, relativePath: String): File {
+        val projectDir = resolveProjectDir(projectId).canonicalFile
+        val target = File(projectDir, relativePath).canonicalFile
+        require(target.path.startsWith(projectDir.path + File.separator)) {
+            "Path traversal blocked for relativePath=$relativePath"
+        }
+        return target
+    }
+
     fun deleteProjectStorage(projectId: String) {
         val projectDir = resolveProjectDir(projectId)
         if (projectDir.exists()) {
