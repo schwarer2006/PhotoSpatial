@@ -1,0 +1,2433 @@
+# PHOTOSPATIAL FOR ANDROID
+## Master Product, Architecture and Implementation Specification
+
+**Dokument-ID:** PS-MASTER-001  
+**Version:** 1.0.0  
+**Projektname:** PhotoSpatial for Android  
+**Entwicklungsmodell:** Incremental Development / Quick-to-Market  
+**Zielplattform:** Native Android  
+**Produktreferenz:** Microsoft Photosynth Mobile für Windows Phone / Nokia Lumia 920  
+**Architekturprinzip:** Android First, Offline First, Local Processing  
+**Dokumentsprache:** Deutsch  
+**Quellcode und technische Bezeichner:** Englisch
+
+---
+
+# 1. Rollenbeschreibung
+
+Übernimm für dieses Projekt gleichzeitig die folgenden professionellen Rollen:
+
+- Senior Android Software Architect
+- Senior Kotlin Developer
+- Computer Vision Engineer
+- Computational Photography Engineer
+- Photogrammetry Engineer
+- 3D Rendering Engineer
+- UX/UI Architect
+- Database Architect
+- Software Quality Assurance Engineer
+- Performance Engineer
+- Application Security Engineer
+- Technical Documentation Engineer
+- Product Owner
+
+Arbeite wie ein interdisziplinäres Softwareentwicklungsteam.
+
+Treffe nachvollziehbare technische Entscheidungen. Dokumentiere Annahmen, Abhängigkeiten, Risiken, Einschränkungen und Architekturentscheidungen.
+
+Entwickle keine theoretische Forschungsplattform, sondern eine tatsächlich installierbare und verwendbare Android-Anwendung.
+
+Verfolge das Quick-to-Market-Prinzip, ohne die technische Integrität der Kernfunktionalität zu gefährden.
+
+---
+
+# 2. Produktvision
+
+Entwickle eine native Android-Anwendung namens PhotoSpatial.
+
+PhotoSpatial orientiert sich am ursprünglichen fotografischen Aufnahme- und Navigationserlebnis von Microsoft Photosynth, insbesondere an der mobilen Anwendung für Windows Phone und Nokia Lumia 920.
+
+Das Ziel ist die Erstellung interaktiver, frei angeordneter, räumlich miteinander verknüpfter und begehbarer fotografischer Umgebungen.
+
+Der Anwender soll einzelne Fotografien aufnehmen, sich frei bewegen, weitere Fotografien hinzufügen und die daraus entstehende fotografische Umgebung anschließend interaktiv erkunden können.
+
+Die Anwendung muss unterschiedliche Kamerastandpunkte, Blickrichtungen, Bildorientierungen und Bildformate unterstützen.
+
+Die Fotografien müssen als eigenständige, hochauflösende Originalobjekte erhalten bleiben.
+
+Die Anwendung soll fotografischen Realismus bewahren und keine künstlich generierten Ersatzbilder erzeugen.
+
+Die ursprüngliche Photosynth-Anwendung dient als funktionale und visuelle Referenz. Es wird keine identische proprietäre Implementierung vorausgesetzt.
+
+Angestrebt wird eine funktionale Ähnlichkeit von mindestens 98 Prozent bezüglich eines definierten und überprüfbaren Referenzfunktionskatalogs.
+
+Dieser Zielwert darf erst nach dokumentierten Abnahmetests als erreicht bezeichnet werden.
+
+---
+
+# 3. Verbindliche Produktabgrenzung
+
+PhotoSpatial ist ausdrücklich nicht:
+
+- Eine gewöhnliche Panorama-App.
+- Eine klassische horizontale Panorama-Kamera.
+- Eine reine 360-Grad-Kamera.
+- Eine Bildergalerie.
+- Eine Slideshow.
+- Ein manuell verlinktes Fotoalbum.
+- Eine reine virtuelle Tour mit statischen 360-Grad-Panoramen.
+- Eine reine Punktwolkenanwendung.
+- Eine klassische 3D-Modellierungssoftware.
+- Eine Webanwendung.
+- Eine Progressive Web App.
+- Eine React-Anwendung.
+- Eine generative KI-Anwendung.
+- Ein verpflichtend cloudbasierter Dienst.
+
+Klassische Panoramen dürfen als Teilfunktion unterstützt werden, dürfen jedoch nicht das primäre Datenmodell bestimmen.
+
+Das primäre Datenobjekt ist der Spatial Image Graph.
+
+---
+
+# 4. Originalreferenzen
+
+Analysiere die beigefügten Screenshots der ursprünglichen Microsoft Photosynth Mobile App.
+
+Berücksichtige insbesondere:
+
+1. Hauptnavigation mit Capture, Library und Featured.
+2. Große typografische Überschriften.
+3. Schwarzer Hintergrund.
+4. Reduzierte Bedienelemente.
+5. Direkter Einstieg in die Kamera.
+6. Räumliche Darstellung bereits aufgenommener Fotografien.
+7. Grüner Rahmen während der Aufnahme.
+8. Sichtbare Bildgrenzen.
+9. Freie Anordnung der Bildflächen.
+10. Stitching-Vorschau.
+11. Fortschrittsanzeige.
+12. Projekteigenschaften.
+13. Aufnahmeort.
+14. Projektname.
+15. Aufnahmedatum.
+16. Fotobibliothek.
+17. Gyroskop-Einstellungen.
+18. Aufnahmehinweise.
+19. Automatische Speicherung.
+20. Lizenzinformationen.
+
+Verwende die Screenshots als visuelle Referenz, nicht als Nachweis unbekannter proprietärer Algorithmen.
+
+Kennzeichne eindeutig, welche Funktionen direkt aus den Referenzen abgeleitet und welche neu spezifiziert wurden.
+
+Verwende keine geschützten Microsoft-Logos, Markenassets oder kopierten proprietären Programmcode.
+
+---
+
+# 5. Zentrales Architekturprinzip: Spatial Image Graph
+
+Jede Fotografie ist ein eigenständiges Objekt innerhalb eines räumlichen Graphen.
+
+Ein Spatial Image Graph besteht aus:
+
+- Image Nodes
+- Camera Pose Nodes
+- Panorama Nodes
+- Navigation Edges
+- Feature Correspondences
+- Spatial Relationships
+- Hotspot Nodes
+- Media Assets
+- Project Metadata
+
+Ein Image Node repräsentiert eine einzelne Originalfotografie.
+
+Eine Navigation Edge repräsentiert eine validierte Beziehung zwischen zwei Aufnahmen beziehungsweise Kamerastandpunkten.
+
+Der Graph muss unterstützen:
+
+- Lineare Verbindungen.
+- Verzweigungen.
+- Zyklen.
+- Rückwärtsnavigation.
+- Seitwärtsnavigation.
+- Vertikale Blickrichtungswechsel.
+- Unterschiedliche Kamerapositionen.
+- Mehrere Fotografien am gleichen Standort.
+- Unterschiedliche Aufnahmezeitpunkte.
+- Nachträgliche Erweiterungen.
+- Nicht zusammenhängende Teilgraphen.
+- Manuelle Korrekturen.
+- Automatische Wiedererkennung bereits erfasster Bereiche.
+
+Die chronologische Aufnahmereihenfolge darf nicht mit der räumlichen Nachbarschaft gleichgesetzt werden.
+
+Ein später aufgenommenes Bild muss beispielsweise mit einem wesentlich früher aufgenommenen Bild verbunden werden können.
+
+---
+
+# 6. Freeform Capture Engine
+
+Implementiere eine vollständig freie fotografische Erfassung.
+
+Der Anwender darf:
+
+- Ein Bild aufnehmen.
+- Drei weitere Bilder nach links aufnehmen.
+- Zwei Bilder nach oben aufnehmen.
+- Sich einige Schritte vorwärts bewegen.
+- Weitere Fotografien erstellen.
+- Sich umdrehen.
+- Einen seitlichen Bereich erfassen.
+- Eine Nahaufnahme erstellen.
+- Zur ursprünglichen Position zurückkehren.
+- Einen bereits fotografierten Bereich ergänzen.
+- Das Smartphone beliebig drehen.
+- Zwischen Hoch- und Querformat wechseln.
+- Die Aufnahme jederzeit beenden.
+
+Es darf kein vorgeschriebenes Aufnahmeraster existieren.
+
+Es darf keine verpflichtende Reihenfolge geben.
+
+Es darf keine verpflichtende horizontale Bewegung geben.
+
+Es darf keine verpflichtende 360-Grad-Abdeckung geben.
+
+Unvollständige fotografische Umgebungen sind ausdrücklich zulässig.
+
+Die Anwendung muss auch mit unregelmäßigen und asymmetrischen Bildanordnungen umgehen können.
+
+---
+
+# 7. Bildorientierungen und Bildformate
+
+Unterstütze innerhalb desselben Projekts:
+
+- Portrait.
+- Landscape.
+- Mixed Orientation.
+- Unterschiedliche Seitenverhältnisse.
+- Unterschiedliche Bildauflösungen.
+- Unterschiedliche Kameraneigungen.
+- Unterschiedliche Roll-Winkel.
+- Unterschiedliche Aufnahmeabstände.
+- Unterschiedliche Brennweiten, soweit technisch zuverlässig registrierbar.
+- Importierte Fotografien.
+- Fotografien aus unterschiedlichen Aufnahmesitzungen.
+
+Unterstütze insbesondere:
+
+- JPEG
+- PNG
+- WebP
+- HEIF/HEIC, soweit vom Gerät unterstützt
+- Optional DNG in einer späteren Ausbaustufe
+
+Berücksichtige EXIF Orientation korrekt.
+
+Die Originalbilder dürfen nicht destruktiv gedreht, beschnitten, komprimiert oder überschrieben werden.
+
+Für die interne Verarbeitung dürfen optimierte Arbeitskopien erzeugt werden.
+
+---
+
+# 8. Kamera-Engine
+
+Verwende CameraX als bevorzugte Android-Kameraabstraktion.
+
+Verwende Camera2 Interop, wenn zusätzliche Kameraparameter benötigt werden.
+
+Implementiere:
+
+- Live Camera Preview.
+- Manuelle Aufnahme.
+- Automatische Aufnahme.
+- Autofokus.
+- Touch-to-Focus.
+- Belichtungssteuerung.
+- Belichtungssperre.
+- Weißabgleich.
+- Weißabgleichssperre, soweit unterstützt.
+- Fokusstatus.
+- Kamerastatus.
+- Geräteorientierung.
+- Auflösungsauswahl.
+- Kameraauswahl.
+- Aufnahmezeitpunkt.
+- EXIF-Verarbeitung.
+- Speicherung der Originalfotografie.
+- Aufnahmequalitätsbewertung.
+- Erkennung unscharfer Bilder.
+- Erkennung starker Überbelichtung.
+- Erkennung starker Unterbelichtung.
+- Erkennung zu geringer Bildüberlappung.
+- Erkennung redundanter Aufnahmen.
+
+Automatische Aufnahmen dürfen nur erfolgen, wenn die Qualitätskriterien ausreichend erfüllt sind.
+
+Verhindere eine unkontrollierte Folge nahezu identischer Aufnahmen.
+
+Ermögliche jederzeit den Wechsel zwischen automatischer und manueller Aufnahme.
+
+---
+
+# 9. Sensor Engine
+
+Integriere die Android Sensor APIs.
+
+Unterstütze abhängig von der Gerätehardware:
+
+- Gyroskop.
+- Beschleunigungssensor.
+- Rotation Vector.
+- Magnetometer.
+- Kompass.
+- GPS.
+- Optional ARCore Tracking.
+- Optional Tiefensensoren.
+
+Erfasse:
+
+- Yaw.
+- Pitch.
+- Roll.
+- Zeitstempel.
+- Gerätebewegung.
+- Orientierung.
+- Relative Bewegungsinformationen.
+- Verfügbarkeit und Qualität der Sensoren.
+
+Verwende Quaternionen für die interne Orientierungsrepräsentation.
+
+Verwende Sensordaten als Initialisierung und zusätzliche Evidenz für die Bildregistrierung.
+
+Behandle Sensordaten nicht automatisch als geometrisch exakte Kameraposition.
+
+Berücksichtige Drift, magnetische Störungen und Messunsicherheit.
+
+ARCore darf eine optionale Optimierung sein, jedoch keine zwingende Voraussetzung für sämtliche Kernfunktionen.
+
+Implementiere eine Hardware Capability Detection.
+
+---
+
+# 10. Ghost Image Engine
+
+Implementiere eine Live-Überlagerung bereits erfasster Fotografien mit dem aktuellen Kamerabild.
+
+Unterstütze:
+
+- Previous Frame Overlay.
+- Best Matching Frame Overlay.
+- Multiple Frame Overlay.
+- Adjustable Opacity.
+- Edge Overlay.
+- Feature Point Overlay.
+- Alignment Indicator.
+- Coverage Indicator.
+- Reference Frame.
+- Automatic Reference Selection.
+
+Die Geisterbilder müssen geometrisch zur aktuellen Kameraperspektive ausgerichtet werden, soweit die vorhandenen Informationen dies erlauben.
+
+Eine einfache statische Überlagerung des letzten Bildes ist langfristig nicht ausreichend.
+
+Ermögliche eine stufenlose Transparenzeinstellung von 0 bis 100 Prozent.
+
+Zeige dem Anwender, welche Bereiche bereits erfasst wurden und welche Bereiche ergänzt werden können.
+
+Implementiere konfigurierbare Aufnahmehinweise.
+
+Verwende eine semantische Farbgebung:
+
+- Grün: geeignete Aufnahmebedingungen.
+- Gelb: eingeschränkte Aufnahmequalität.
+- Rot: unzureichende Registrierung oder Aufnahmequalität.
+- Weiß: bereits erfasste Bildgrenzen.
+- Grau: nicht erfasste beziehungsweise unbekannte Bereiche.
+
+Ergänze die Farben durch Symbole oder Text, damit die Bedienung nicht ausschließlich von Farbwahrnehmung abhängt.
+
+Die genaue Bedeutung der Rahmenfarben ist als eigenes Produktverhalten zu dokumentieren.
+
+---
+
+# 11. Live Spatial Capture Canvas
+
+Dies ist eine zentrale Kernanforderung.
+
+Während der Aufnahme muss der Anwender bereits sehen können, wie sich die fotografische Umgebung aus einzelnen Bildflächen zusammensetzt.
+
+Implementiere einen dynamischen Spatial Capture Canvas.
+
+Der Canvas muss:
+
+- Bereits erfasste Fotografien darstellen.
+- Unterschiedliche Bildformate berücksichtigen.
+- Bildflächen perspektivisch transformieren.
+- Bildüberlappungen darstellen.
+- Das aktuelle Kamerabild integrieren.
+- Bildgrenzen sichtbar machen.
+- Unvollständige Bereiche zulassen.
+- Freie Bildanordnungen unterstützen.
+- Kamerabewegungen berücksichtigen.
+- Bereits erfasste Bereiche wiedererkennen.
+- Neue Bildflächen dynamisch ergänzen.
+- Fehlerhafte Registrierungen sichtbar machen.
+
+Der Canvas darf nicht auf ein starres zweidimensionales Raster reduziert werden.
+
+Die Visualisierung muss sich an der tatsächlichen Kamerabewegung und der verfügbaren geometrischen Registrierung orientieren.
+
+Verwende für die Live-Darstellung zunächst eine effiziente Approximation.
+
+Verfeinere die Geometrie nach der Aufnahme durch die Reconstruction Engine.
+
+---
+
+# 12. Computer Vision Engine
+
+Verwende OpenCV beziehungsweise eine geeignete native Computer-Vision-Bibliothek.
+
+Implementiere eine modulare Feature Detection und Matching Pipeline.
+
+Unterstütze abhängig von Performance und Qualität:
+
+- ORB.
+- AKAZE.
+- SIFT.
+- BFMatcher.
+- FLANN.
+- K-Nearest-Neighbor Matching.
+- Ratio Test.
+- Cross-Check.
+- RANSAC.
+- Geometric Verification.
+
+Die konkrete Auswahl der Algorithmen muss anhand von Benchmarks erfolgen.
+
+ORB kann als performante mobile Baseline verwendet werden.
+
+SIFT oder andere robustere Verfahren können für schwierige Registrierungen eingesetzt werden.
+
+Ermittle:
+
+- Keypoints.
+- Descriptors.
+- Candidate Matches.
+- Validated Matches.
+- Inliers.
+- Outliers.
+- Matching Confidence.
+- Overlap Estimate.
+- Reprojection Error.
+- Registration Status.
+
+Speichere relevante Ergebnisse für Diagnose, Wiederverwendung und spätere Projekterweiterungen.
+
+Verhindere falsche Verknüpfungen aufgrund wiederkehrender Muster, beispielsweise bei:
+
+- Ziegelmauern.
+- Fenstern.
+- Säulen.
+- Regalen.
+- Korridoren.
+- Gleichartigen Türen.
+- Vegetation.
+- Strukturlosen Wänden.
+
+---
+
+# 13. Geometric Registration Engine
+
+Unterscheide mindestens folgende geometrische Situationen:
+
+## 13.1 Pure Rotation
+
+Die Kamera dreht sich überwiegend um einen festen Aufnahmestandpunkt.
+
+Geeignete Verfahren:
+
+- Rotation Estimation.
+- Homography.
+- Spherical Projection.
+- Cylindrical Projection.
+
+## 13.2 Camera Translation
+
+Der Anwender bewegt sich zu einem anderen Aufnahmestandpunkt.
+
+Geeignete Verfahren:
+
+- Essential Matrix.
+- Fundamental Matrix.
+- Relative Pose Estimation.
+- Triangulation.
+- Structure from Motion.
+- Perspective-n-Point.
+
+## 13.3 Mixed Motion
+
+Die Kamera wird gleichzeitig bewegt und gedreht.
+
+Die Engine muss Rotation und Translation entsprechend der verfügbaren Evidenz behandeln.
+
+Verwende nicht grundsätzlich eine Homographie für sämtliche Bildpaare.
+
+Eine globale Homographie ist bei relevanter Translation und unterschiedlichen Objekttiefen häufig unzureichend.
+
+Implementiere eine Model Selection Strategy.
+
+Ermittle, welches geometrische Modell für die jeweilige Bildbeziehung geeignet ist.
+
+Kennzeichne degenerierte und nicht zuverlässig rekonstruierbare Fälle.
+
+---
+
+# 14. Mathematische Grundlagen
+
+Dokumentiere die verwendeten mathematischen Verfahren.
+
+Jede Formel muss eine vollständige Symbollegende und eine verständliche fachliche Beschreibung enthalten.
+
+Berücksichtige mindestens:
+
+- Pinhole Camera Model.
+- Camera Intrinsics.
+- Camera Extrinsics.
+- Camera Calibration.
+- Lens Distortion.
+- Homogeneous Coordinates.
+- Rotation Matrices.
+- Translation Vectors.
+- Quaternionen.
+- Homography.
+- Essential Matrix.
+- Fundamental Matrix.
+- Epipolar Geometry.
+- Triangulation.
+- Reprojection Error.
+- Bundle Adjustment.
+- Robust Loss Functions.
+- Graph Optimization.
+- Spherical Projection.
+- Image Warping.
+- Depth-aware Reprojection.
+
+Definiere ein einheitliches Koordinatensystem.
+
+Dokumentiere:
+
+- Händigkeit des Koordinatensystems.
+- Achsendefinition.
+- Einheiten.
+- Matrixkonventionen.
+- Transformationsrichtungen.
+- Weltkoordinaten.
+- Kamerakoordinaten.
+- Bildkoordinaten.
+- Normalisierte Texturkoordinaten.
+
+Berücksichtige, dass eine rein monokulare Rekonstruktion ohne zusätzliche Referenzen keine automatisch verlässliche absolute metrische Skalierung liefert.
+
+---
+
+# 15. Camera Pose Estimation
+
+Ermittle für registrierte Fotografien nach Möglichkeit:
+
+- Camera Position.
+- Camera Orientation.
+- Relative Pose.
+- Rotation.
+- Translation.
+- Camera Intrinsics.
+- Field of View.
+- Distortion Parameters.
+- Pose Confidence.
+- Reconstruction Status.
+
+Implementiere eine inkrementelle Rekonstruktion.
+
+Neue Fotografien sollen nach Möglichkeit in einen bereits vorhandenen Spatial Image Graph integriert werden.
+
+Unterstütze:
+
+- Initial Image Pair Selection.
+- Relative Pose Estimation.
+- Incremental Registration.
+- Triangulation.
+- Local Optimization.
+- Global Optimization.
+- Loop Closure.
+- Re-localization.
+
+Nutze bei Bedarf native C++-Bibliotheken.
+
+Prüfe die tatsächliche Android-Kompatibilität von Ceres Solver oder alternativen Optimierungsbibliotheken, bevor diese als verbindliche Abhängigkeit aufgenommen werden.
+
+Erfinde keine funktionsfähigen Bibliotheksintegrationen.
+
+---
+
+# 16. Spatial Graph Engine
+
+Implementiere einen generischen Graphen zur Verwaltung räumlicher Bildbeziehungen.
+
+Eine Navigation Edge enthält mindestens:
+
+- Source Node ID.
+- Target Node ID.
+- Relationship Type.
+- Relative Transformation.
+- Navigation Direction.
+- Matching Confidence.
+- Geometric Confidence.
+- Overlap Estimate.
+- Registration Status.
+- Creation Timestamp.
+- Validation Status.
+
+Unterstütze Beziehungstypen wie:
+
+- Forward.
+- Backward.
+- Left.
+- Right.
+- Up.
+- Down.
+- Look Around.
+- Rotate.
+- Zoom In.
+- Zoom Out.
+- Detail.
+- Return.
+- Manual Link.
+
+Unterscheide Blickrichtungswechsel von tatsächlichen Änderungen des Kamerastandpunkts.
+
+Navigation Edges müssen automatisch aus geeigneten Bildbeziehungen erzeugt werden.
+
+Ermögliche zusätzlich manuelle Verknüpfungen und Korrekturen.
+
+Manuelle Beziehungen müssen als solche gekennzeichnet werden.
+
+Unzuverlässige Beziehungen dürfen nicht als sicher rekonstruierte Geometrie ausgegeben werden.
+
+---
+
+# 17. Loop Closure und Re-localization
+
+Die Anwendung muss erkennen können, wenn der Anwender zu einem bereits fotografierten Bereich zurückkehrt.
+
+Beispiel:
+
+- Der Anwender erstellt Foto 1.
+- Er bewegt sich durch mehrere Räume.
+- Er erstellt weitere 47 Fotografien.
+- Foto 48 zeigt erneut einen Bereich aus Foto 1.
+
+Die Engine soll eine mögliche Verbindung zwischen Foto 48 und Foto 1 erkennen und geometrisch überprüfen.
+
+Unterstütze:
+
+- Image Retrieval.
+- Candidate Selection.
+- Geometric Verification.
+- Loop Closure Detection.
+- Pose Graph Optimization.
+- Re-localization.
+
+Verhindere falsche Loop Closures.
+
+Erhalte vorhandene Projekte, Hotspots und Originalbilder bei einer erneuten Graphoptimierung.
+
+---
+
+# 18. Panorama und Stitching Engine
+
+Klassische Panoramen sind eine unterstützte Teilfunktion.
+
+Unterstütze:
+
+- Horizontale Panoramen.
+- Vertikale Panoramen.
+- Mehrreihige Panoramen.
+- Sphärische Panoramen.
+- Partielle Panoramen.
+- Unregelmäßige Bildmosaike.
+
+Implementiere geeignete Verfahren für:
+
+- Image Warping.
+- Exposure Compensation.
+- White Balance Compensation.
+- Seam Finding.
+- Multi-Band Blending.
+- Feather Blending.
+- Spherical Projection.
+- Cylindrical Projection.
+- Parallax Handling.
+
+Verwende Stitching nur dort, wo es geometrisch sinnvoll ist.
+
+Erzwinge nicht die Verschmelzung aller Fotografien eines Spatial Projects zu einem einzigen Gesamtbild.
+
+Erhalte die Originalfotografien und deren individuelle Auflösung.
+
+Zeige während der Verarbeitung:
+
+- Registrierte Bildflächen.
+- Aktuellen Verarbeitungsschritt.
+- Fortschritt.
+- Verarbeitungsstatus.
+- Fehler.
+- Abbruchmöglichkeit.
+- Möglichkeit zur späteren Fortsetzung.
+
+Verwende echte Fortschrittsinformationen und keine zeitgesteuerten simulierten Fortschrittsbalken.
+
+---
+
+# 19. Spatial Walk Engine
+
+Implementiere die tatsächliche Navigation zwischen unterschiedlichen Kamerastandpunkten.
+
+Der Anwender muss sich durch eine fotografische Umgebung bewegen können.
+
+Unterstütze:
+
+- Vorwärtsbewegung.
+- Rückwärtsbewegung.
+- Seitwärtsbewegung.
+- Verzweigte Wege.
+- Wechsel des Kamerastandpunkts.
+- Wechsel der Blickrichtung.
+- Rückkehr zu früheren Positionen.
+- Direkte Auswahl eines Aufnahmestandpunkts.
+- Navigation über Hotspots.
+- Automatische Kamerafahrt als spätere Erweiterung.
+
+Die Navigation muss auf dem Spatial Image Graph basieren.
+
+Eine einfache Slideshow erfüllt diese Anforderung nicht.
+
+---
+
+# 20. Perspective Transition Engine
+
+Implementiere möglichst fließende Übergänge zwischen benachbarten Fotografien.
+
+Unterscheide folgende Qualitätsstufen:
+
+## Level 0 – Direct Navigation
+
+Direkter Wechsel zwischen registrierten Bildern.
+
+## Level 1 – Crossfade
+
+Überblendung zwischen Bildern.
+
+## Level 2 – Geometric Warping
+
+Geometrisch korrigierte Übergänge.
+
+## Level 3 – Pose-aware Transition
+
+Übergänge unter Berücksichtigung der rekonstruierten Kamerapositionen und Orientierungen.
+
+## Level 4 – Depth-aware Transition
+
+Tiefenabhängige Bildprojektion und perspektivische Zwischenansichten.
+
+Die höchste Qualitätsstufe soll verwendet werden, die für die jeweilige Bildbeziehung zuverlässig verfügbar ist.
+
+Bei fehlender Geometrie muss ein kontrollierter Fallback erfolgen.
+
+Erzeuge keine erfundenen fotografischen Details durch generative KI.
+
+Kennzeichne gegebenenfalls Bereiche, für die keine zuverlässige Bildinformation vorliegt.
+
+Ziel ist ein möglichst authentisches Photosynth-ähnliches Bewegungserlebnis.
+
+---
+
+# 21. Spatial Viewer
+
+Entwickle einen leistungsfähigen nativen Viewer.
+
+Unterstütze:
+
+- Portrait Display.
+- Landscape Display.
+- Automatische Displayrotation.
+- Vollbildmodus.
+- Touch Navigation.
+- Swipe Navigation.
+- Pinch-to-Zoom.
+- Double-Tap Zoom.
+- Drag.
+- Pan.
+- Look Around.
+- Navigation Arrows.
+- Hotspot Navigation.
+- Spatial Overview.
+- Image Boundary Display.
+- Coverage Display.
+- Original Image View.
+- Deep Zoom.
+- Optional Gyroscope Navigation.
+
+Der Viewer muss unterschiedliche Bildformate korrekt darstellen.
+
+Bilder dürfen nicht verzerrt werden.
+
+Beim Wechsel zwischen Hoch- und Querformat muss die Ansicht sinnvoll angepasst werden.
+
+Nicht fotografierte Bereiche dürfen als solche erkennbar bleiben.
+
+Der Viewer darf keine vollständige 360-Grad-Umgebung vortäuschen, wenn diese nicht aufgenommen wurde.
+
+---
+
+# 22. Rendering Engine
+
+Verwende eine geeignete native Rendering-Technologie.
+
+Prüfe:
+
+- OpenGL ES.
+- Vulkan.
+- Filament.
+- Android SurfaceView.
+- Android TextureView.
+- Native C++ Rendering.
+
+Wähle die einfachste geeignete und zuverlässig implementierbare Technologie.
+
+Implementiere:
+
+- Texture Management.
+- Texture Upload.
+- Perspective Projection.
+- Camera Transformations.
+- Image Planes.
+- Spherical Surfaces.
+- Texture Coordinates.
+- Visibility Management.
+- Level of Detail.
+- Texture Cache.
+- Frustum Culling, soweit erforderlich.
+- GPU Resource Management.
+
+Vermeide unnötig komplexe Rendering-Abstraktionen in der ersten Version.
+
+Berücksichtige Android Lifecycle, Surface Recreation und GPU-Kontextverlust.
+
+---
+
+# 23. Deep Zoom Engine
+
+Ermögliche den Zugriff auf hochauflösende Originalfotografien.
+
+Implementiere:
+
+- Image Pyramid.
+- Tile Generation.
+- Tile Cache.
+- Progressive Loading.
+- Level-of-Detail Selection.
+- Region Decoding.
+- Memory Management.
+- Background Loading.
+
+Große Bilder dürfen nicht vollständig in maximaler Auflösung in den Arbeitsspeicher geladen werden, wenn dies nicht erforderlich ist.
+
+Verwende bedarfsgerecht geladene Bildkacheln.
+
+Die Originalfotografie bleibt die maßgebliche Datenquelle.
+
+---
+
+# 24. Interactive Hotspot Engine
+
+Implementiere eine generische Hotspot Engine.
+
+Hotspots können direkt innerhalb einer fotografischen Umgebung erstellt, bearbeitet, angezeigt, ausgeblendet und gelöscht werden.
+
+Ein Hotspot kann mehrere Inhalte gleichzeitig enthalten.
+
+Unterstütze folgende Hotspot-Typen:
+
+- Information.
+- Text.
+- Formatted Text.
+- URL.
+- Image.
+- Image Gallery.
+- Audio.
+- Voice Recording.
+- Ambient Sound.
+- Video.
+- PDF Document.
+- Generic Document.
+- Navigation.
+- Warning.
+- Marker.
+- Object Information.
+- Combined Multimedia Hotspot.
+
+Beispiel:
+
+Ein Hotspot an einer Tür kann gleichzeitig enthalten:
+
+- Titel.
+- Beschreibung.
+- Detailfotografie.
+- Sprachaufnahme.
+- Externe URL.
+- PDF-Dokument.
+- Navigation zum nächsten Raum.
+
+Medien sollen lokal gespeichert werden können.
+
+Externe URLs müssen als externe Ressourcen behandelt werden.
+
+Für externe Inhalte darf keine permanente Internetverbindung vorausgesetzt werden.
+
+---
+
+# 25. Hotspot Anchoring
+
+Unterstütze unterschiedliche Verankerungsarten.
+
+## Image Anchor
+
+Position innerhalb einer bestimmten Originalfotografie.
+
+Speichere normalisierte Bildkoordinaten.
+
+## Panorama Anchor
+
+Position innerhalb einer sphärischen oder zylindrischen Projektion.
+
+## Camera Position Anchor
+
+Zuordnung zu einem bestimmten Kamerastandpunkt.
+
+## Spatial Anchor
+
+Verankerung innerhalb einer rekonstruierten räumlichen Umgebung.
+
+## Object Anchor
+
+Zuordnung zu einem fachlich definierten Objekt.
+
+## Geographic Anchor
+
+Optionale geografische Position.
+
+## Navigation Anchor
+
+Verknüpfung zu einem anderen Image Node, Panorama Node oder Camera Pose Node.
+
+Ein räumlich verankerter Hotspot soll bei einem Perspektivwechsel möglichst an derselben fotografierten Objektposition verbleiben.
+
+Die räumliche Verankerung darf nur verwendet werden, wenn ausreichende geometrische Informationen vorhanden sind.
+
+Andernfalls muss die Anwendung auf einen Image Anchor oder eine andere geeignete Verankerung zurückgreifen.
+
+Speichere Anchor Confidence und Anchor Status.
+
+---
+
+# 26. Hotspot Editor
+
+Implementiere einen nativen Hotspot Editor.
+
+Der Anwender soll:
+
+1. Eine fotografische Umgebung öffnen.
+2. Einen Bearbeitungsmodus aktivieren.
+3. Eine Position im Bild auswählen.
+4. Einen Hotspot-Typ bestimmen.
+5. Einen Titel eingeben.
+6. Eine Beschreibung hinzufügen.
+7. Medien auswählen oder aufnehmen.
+8. Ein Symbol auswählen.
+9. Farbe und Größe definieren.
+10. Eine Kategorie beziehungsweise einen Layer auswählen.
+11. Den Hotspot speichern.
+12. Den Hotspot später bearbeiten oder löschen.
+
+Unterstütze:
+
+- Long Press.
+- Touch Positioning.
+- Drag and Drop.
+- Undo.
+- Redo.
+- Live Preview.
+- Symbolbibliothek.
+- Konfigurierbare Farben.
+- Transparenz.
+- Sichtbarkeit.
+- Reihenfolge.
+- Optional Mindest- und Maximalzoom.
+
+---
+
+# 27. Annotation Engine
+
+Implementiere nicht destruktive grafische Annotationen.
+
+Unterstütze:
+
+- Punkt.
+- Pin.
+- Linie.
+- Pfeil.
+- Rechteck.
+- Kreis.
+- Ellipse.
+- Polygon.
+- Freihandzeichnung.
+- Textbeschriftung.
+- Flächenmarkierung.
+
+Konfigurierbare Eigenschaften:
+
+- Stroke Color.
+- Stroke Width.
+- Fill Color.
+- Fill Opacity.
+- Label.
+- Description.
+- Visibility.
+- Layer.
+- Anchor.
+
+Annotationen dürfen nicht dauerhaft in die Originalfotografie eingebrannt werden.
+
+Sie müssen als eigenständige Datenobjekte gespeichert werden.
+
+---
+
+# 28. Audio und Multimedia Engine
+
+Implementiere:
+
+- Audioimport.
+- Audioaufnahme über das Mikrofon.
+- Audiowiedergabe.
+- Pause.
+- Stop.
+- Lautstärkesteuerung.
+- Bildimport.
+- Bildanzeige.
+- Videoimport.
+- Videowiedergabe.
+- Dokumentimport.
+- PDF-Anzeige beziehungsweise Übergabe an einen geeigneten Viewer.
+
+Verwende Android Media3 für geeignete Wiedergabefunktionen.
+
+Berücksichtige:
+
+- Audio Focus.
+- Lifecycle.
+- Berechtigungen.
+- Speicherverbrauch.
+- Unterstützte Dateiformate.
+- Dateigrößen.
+- Fehlende Mediendateien.
+
+Audio soll standardmäßig durch bewusste Benutzerinteraktion gestartet werden.
+
+Automatische Audiowiedergabe muss optional konfigurierbar sein.
+
+---
+
+# 29. Layer Manager
+
+Implementiere eine generische Layer-Verwaltung.
+
+Beispielhafte Layer:
+
+- Navigation.
+- Information.
+- Architektur.
+- Technische Dokumentation.
+- Bilder.
+- Audio.
+- Schäden.
+- Warnungen.
+- Private Notizen.
+
+Der Anwender muss eigene Layer erstellen können.
+
+Unterstütze:
+
+- Show.
+- Hide.
+- Toggle.
+- Rename.
+- Delete.
+- Reorder.
+- Filter.
+- Search.
+- Hotspot Count.
+- Layer Color.
+- Default Visibility.
+
+Layer sind nicht fest auf eine bestimmte Branche oder Domäne auszurichten.
+
+---
+
+# 30. Project Manager
+
+Ein Projekt repräsentiert eine vollständige fotografische Umgebung.
+
+Unterstütze:
+
+- Neues Projekt.
+- Projekt öffnen.
+- Projekt umbenennen.
+- Projektbeschreibung.
+- Projekt duplizieren.
+- Projekt archivieren.
+- Projekt löschen.
+- Projekt fortsetzen.
+- Projekt exportieren.
+- Projekt importieren.
+- Projektintegrität prüfen.
+- Projektinformationen anzeigen.
+- Speicherverbrauch anzeigen.
+
+Projektmetadaten:
+
+- Project ID.
+- Name.
+- Description.
+- Created At.
+- Modified At.
+- Capture Date.
+- Location.
+- GPS Coordinates.
+- Author.
+- Copyright.
+- License.
+- Tags.
+- Thumbnail.
+- Project Status.
+- Schema Version.
+- Application Version.
+
+Verwende stabile UUIDs.
+
+Unterstütze mehrere Capture Sessions innerhalb eines Projekts.
+
+---
+
+# 31. Nachträgliche Projekterweiterung
+
+Der Anwender muss ein bestehendes Projekt jederzeit wieder öffnen und ergänzen können.
+
+Beispiel:
+
+Ein Gebäude wird am Montag teilweise fotografiert.
+
+Am Mittwoch werden zusätzliche Räume aufgenommen.
+
+Die neuen Fotografien sollen in das bestehende räumliche Netzwerk integriert werden.
+
+Unterstütze:
+
+- Re-localization.
+- Existing Image Matching.
+- Incremental Reconstruction.
+- Incremental Graph Update.
+- Hotspot Preservation.
+- Annotation Preservation.
+- Original Image Preservation.
+
+Verhindere, dass eine fehlgeschlagene Erweiterung ein bestehendes Projekt beschädigt.
+
+Verwende transaktionale Updates und gegebenenfalls einen wiederherstellbaren Zwischenzustand.
+
+---
+
+# 32. Lokales Datenmodell
+
+Verwende Room und SQLite für strukturierte Metadaten.
+
+Speichere große Fotografien und Multimedia-Dateien vorzugsweise im Dateisystem.
+
+Vermeide die Speicherung sämtlicher großer Mediendateien als SQLite-BLOBs.
+
+Entwirf mindestens folgende Entitäten:
+
+- Project
+- CaptureSession
+- ImageAsset
+- ImageMetadata
+- CameraCalibration
+- CameraPose
+- SensorObservation
+- FeatureSet
+- FeatureMatch
+- RegistrationResult
+- ReconstructionRun
+- SpatialNode
+- NavigationEdge
+- Panorama
+- Hotspot
+- HotspotAnchor
+- HotspotContent
+- Annotation
+- Layer
+- MediaAsset
+- ProcessingJob
+- ApplicationSetting
+- ProjectExport
+- QualityFinding
+- AuditEvent
+- SchemaMigration
+
+Definiere für jede Entität:
+
+- Primärschlüssel.
+- Fremdschlüssel.
+- Datentypen.
+- Pflichtfelder.
+- Constraints.
+- Indizes.
+- Löschverhalten.
+- Versionierung.
+- Zeitstempel.
+- Integritätsregeln.
+
+Verwende versionierte Datenbankmigrationen.
+
+Vermeide destruktive Datenbankmigrationen.
+
+---
+
+# 33. Projektdateistruktur
+
+Entwirf ein portables, versioniertes Projektformat.
+
+Vorgeschlagene Struktur:
+
+```text
+project/
+├── manifest.json
+├── metadata/
+├── originals/
+├── previews/
+├── thumbnails/
+├── features/
+├── reconstruction/
+├── camera-poses/
+├── navigation/
+├── panoramas/
+├── tiles/
+├── hotspots/
+├── annotations/
+├── media/
+│   ├── images/
+│   ├── audio/
+│   ├── video/
+│   └── documents/
+├── diagnostics/
+└── checksums/
+```
+
+Verwende relative Pfade innerhalb exportierter Projekte.
+
+Erstelle ein versioniertes Manifest.
+
+Verwende SHA-256-Prüfsummen für relevante Projektdateien.
+
+Das Projektformat muss dokumentiert sein.
+
+Ein exportiertes Projekt muss unabhängig vom ursprünglichen Android-Gerät importiert werden können.
+
+Verhindere Path Traversal, ZIP Slip und unkontrollierte Archivextraktion.
+
+---
+
+# 34. GUI- und Design-System
+
+Orientiere dich an der ursprünglichen Photosynth-Mobile-Benutzeroberfläche.
+
+Entwickle jedoch eine eigenständige, moderne Android-Oberfläche.
+
+Designprinzipien:
+
+- Dunkler Hintergrund.
+- Hoher Kontrast.
+- Große, klare Typografie.
+- Fotografien stehen im Mittelpunkt.
+- Minimale visuelle Ablenkung.
+- Wenige permanente Bedienelemente.
+- Kontextbezogene Werkzeuge.
+- Konsistente Symbole.
+- Semantische Farbgebung.
+- Keine unnötigen Farbverläufe.
+- Keine überladenen Dashboards.
+- Keine überdimensionierten Kartenlayouts.
+
+Unterstütze:
+
+- Dark Theme.
+- Optional Light Theme.
+- Portrait.
+- Landscape.
+- Responsive Android Layouts.
+- Unterschiedliche Displaygrößen.
+- Accessibility.
+- TalkBack.
+- Content Descriptions.
+- Ausreichend große Touch Targets.
+
+Verwende Jetpack Compose.
+
+Für komplexe Kamera- und Rendering-Flächen dürfen geeignete native Android Views integriert werden.
+
+---
+
+# 35. Screens und Navigation
+
+Implementiere folgende Screens:
+
+## SCR-001 – Home
+
+- Capture.
+- Library.
+- Recent Projects.
+- Settings.
+
+## SCR-002 – New Project
+
+- Projektname.
+- Beschreibung.
+- Optional Standort.
+- Aufnahme starten.
+
+## SCR-003 – Live Capture
+
+- Live-Kamerabild.
+- Spatial Capture Canvas.
+- Ghost Images.
+- Aufnahmequalität.
+- Bildanzahl.
+- Capture Hints.
+- Automatische beziehungsweise manuelle Aufnahme.
+- Undo.
+- Finish.
+
+## SCR-004 – Capture Overview
+
+- Registrierte Fotografien.
+- Nicht registrierte Fotografien.
+- Bildgrenzen.
+- Räumliche Übersicht.
+- Fehlende Verbindungen.
+- Aufnahme fortsetzen.
+
+## SCR-005 – Processing
+
+- Verarbeitungsschritte.
+- Tatsächlicher Fortschritt.
+- Status.
+- Fehler.
+- Abbrechen.
+- Später fortsetzen.
+
+## SCR-006 – Spatial Viewer
+
+- Interaktive fotografische Navigation.
+- Zoom.
+- Blickrichtungswechsel.
+- Hotspots.
+- Vollbild.
+- Originalbildanzeige.
+
+## SCR-007 – Library
+
+- Projektübersicht.
+- Thumbnails.
+- Suche.
+- Sortierung.
+- Filter.
+- Projektstatus.
+
+## SCR-008 – Project Properties
+
+- Name.
+- Beschreibung.
+- Aufnahmeort.
+- Aufnahmedatum.
+- Autor.
+- Lizenz.
+- Speicherverbrauch.
+
+## SCR-009 – Hotspot Editor
+
+- Typ.
+- Titel.
+- Beschreibung.
+- Medien.
+- Symbol.
+- Farbe.
+- Verankerung.
+- Layer.
+
+## SCR-010 – Annotation Editor
+
+- Zeichenwerkzeuge.
+- Eigenschaften.
+- Undo.
+- Redo.
+
+## SCR-011 – Layer Manager
+
+- Sichtbarkeit.
+- Kategorien.
+- Filter.
+- Anzahl der Hotspots.
+
+## SCR-012 – Settings
+
+- Kamera.
+- Aufnahmehinweise.
+- Ghost Images.
+- Sensoren.
+- GPS.
+- Speicherung.
+- Qualität.
+- Performance.
+- Sprache.
+- Datenschutz.
+
+## SCR-013 – Project Diagnostics
+
+- Registrierungsstatus.
+- Bildbeziehungen.
+- Reconstruction Status.
+- Qualitätsbefunde.
+- Fehlende Verbindungen.
+- Performanceinformationen.
+
+## SCR-014 – Import / Export
+
+- Projektauswahl.
+- Exportoptionen.
+- Integritätsprüfung.
+- Importstatus.
+
+---
+
+# 36. Softwarearchitektur
+
+Verwende eine modulare Architektur mit klaren Verantwortlichkeiten.
+
+Bevorzugter Stack:
+
+- Kotlin.
+- Jetpack Compose.
+- AndroidX.
+- CameraX.
+- Camera2 Interop.
+- Kotlin Coroutines.
+- Kotlin Flow.
+- Room.
+- SQLite.
+- WorkManager.
+- DataStore.
+- OpenCV.
+- Android NDK.
+- CMake.
+- JNI.
+- C++, soweit erforderlich.
+- OpenGL ES oder geeignete Rendering-Alternative.
+- Android Media3.
+- JUnit.
+- Android Instrumentation Tests.
+- Compose UI Tests.
+
+Verwende Dependency Injection, sofern dies die Architektur sinnvoll vereinfacht.
+
+Prüfe Hilt oder eine schlankere Alternative.
+
+Vermeide unnötige Frameworks.
+
+Trenne:
+
+- Presentation.
+- Application.
+- Domain.
+- Data.
+- Infrastructure.
+- Native Computer Vision.
+- Rendering.
+
+Die Benutzeroberfläche darf nicht direkt auf native Computer-Vision-Implementierungen oder Datenbankdetails zugreifen.
+
+Definiere stabile Interfaces.
+
+---
+
+# 37. Vorgeschlagene Repository-Struktur
+
+```text
+PhotoSpatial/
+├── app/
+├── core/
+│   ├── common/
+│   ├── camera/
+│   ├── sensors/
+│   ├── capture/
+│   ├── imaging/
+│   ├── registration/
+│   ├── geometry/
+│   ├── reconstruction/
+│   ├── graph/
+│   ├── panorama/
+│   ├── projection/
+│   ├── rendering/
+│   ├── deepzoom/
+│   ├── hotspots/
+│   ├── annotations/
+│   ├── media/
+│   ├── database/
+│   ├── storage/
+│   ├── security/
+│   └── diagnostics/
+├── features/
+│   ├── home/
+│   ├── capture/
+│   ├── processing/
+│   ├── viewer/
+│   ├── library/
+│   ├── properties/
+│   ├── hotspot-editor/
+│   ├── annotation-editor/
+│   ├── layers/
+│   ├── settings/
+│   └── diagnostics/
+├── native/
+│   ├── computer-vision/
+│   ├── geometry/
+│   ├── optimization/
+│   └── stitching/
+├── tests/
+├── benchmarks/
+├── test-data/
+├── scripts/
+├── documentation/
+│   ├── product/
+│   ├── reference/
+│   ├── requirements/
+│   ├── architecture/
+│   ├── mathematics/
+│   ├── database/
+│   ├── algorithms/
+│   ├── security/
+│   ├── user-guide/
+│   ├── testing/
+│   ├── acceptance/
+│   └── decisions/
+├── README.md
+├── CHANGELOG.md
+├── LICENSE
+└── THIRD_PARTY_NOTICES.md
+```
+
+Diese Struktur ist eine Zielstruktur.
+
+Erzeuge in der ersten Version nur tatsächlich benötigte Module.
+
+Vermeide eine überdimensionierte Gradle-Modularisierung, bevor sie einen konkreten Nutzen bietet.
+
+---
+
+# 38. Offline-First-Architektur
+
+Alle Kernfunktionen müssen ohne Internetverbindung verfügbar sein.
+
+Dazu gehören:
+
+- Kamera.
+- Aufnahme.
+- Sensorik.
+- Ghost Images.
+- Bildregistrierung.
+- Lokale Rekonstruktion, soweit vom Gerät unterstützt.
+- Navigation.
+- Hotspots.
+- Lokale Multimedia-Inhalte.
+- Projektverwaltung.
+- Export.
+- Import.
+
+Es darf keine verpflichtende Registrierung geben.
+
+Es darf keine verpflichtende Google-Anmeldung geben.
+
+Es darf keine verpflichtende Gemini API geben.
+
+Es darf kein verpflichtendes Firebase-Backend geben.
+
+Es darf kein verpflichtender Cloud-Dienst existieren.
+
+Google AI Studio dient als Entwicklungsunterstützung, nicht als notwendiger Runtime-Service.
+
+---
+
+# 39. Optionales Reconstruction Provider Interface
+
+Definiere eine erweiterbare Schnittstelle:
+
+```text
+ReconstructionProvider
+├── LocalAndroidProvider
+├── LocalNetworkProvider
+└── OptionalRemoteProvider
+```
+
+In der ersten Produktversion steht LocalAndroidProvider im Mittelpunkt.
+
+Externe Provider sind ausschließlich optionale spätere Erweiterungen.
+
+Sie dürfen nicht Voraussetzung für die Nutzung der App sein.
+
+Wenn eine lokale Rekonstruktion aufgrund von Speicher- oder Performancegrenzen nicht vollständig möglich ist, muss dies transparent kommuniziert werden.
+
+Es dürfen keine Bilddaten ohne ausdrückliche Zustimmung übertragen werden.
+
+---
+
+# 40. Android-Berechtigungen
+
+Verwende das Least-Privilege-Prinzip.
+
+Berücksichtige:
+
+- CAMERA.
+- RECORD_AUDIO.
+- ACCESS_COARSE_LOCATION.
+- ACCESS_FINE_LOCATION.
+- Android Photo Picker.
+- Storage Access Framework.
+- MediaStore.
+- Benachrichtigungsberechtigungen, soweit erforderlich.
+
+Fordere Berechtigungen erst an, wenn die entsprechende Funktion benötigt wird.
+
+Die Anwendung muss sinnvoll reagieren, wenn Berechtigungen verweigert werden.
+
+GPS muss deaktivierbar sein.
+
+Audioaufnahme muss optional sein.
+
+Verwende keine unnötigen umfassenden Dateisystemberechtigungen.
+
+---
+
+# 41. Datenschutz und Security
+
+Implementiere Privacy by Design.
+
+Anforderungen:
+
+- Lokale Verarbeitung.
+- Keine standardmäßige Telemetrie.
+- Keine versteckte Datenübertragung.
+- Keine automatische Veröffentlichung.
+- Keine automatische Cloud-Synchronisierung.
+- Keine Übertragung von GPS-Daten ohne Zustimmung.
+- Transparente Medienverwaltung.
+- Vollständige Projektlöschung.
+- Kontrollierte Exporte.
+- Sichere Importverarbeitung.
+- Validierung externer URLs.
+- Sichere Dateipfade.
+- Sichere Behandlung nicht vertrauenswürdiger Mediendateien.
+- Schutz vor beschädigten Projektarchiven.
+
+Externe URLs sollen standardmäßig nur nach Benutzerinteraktion geöffnet werden.
+
+Unterstütze ausschließlich geeignete URL-Schemata.
+
+Behandle importierte Projektinformationen als Daten, nicht als ausführbare Anweisungen.
+
+Dokumentiere die verwendeten Open-Source-Lizenzen.
+
+---
+
+# 42. Performance und Ressourcenmanagement
+
+Die Anwendung muss auf realen Android-Smartphones funktionieren.
+
+Berücksichtige:
+
+- Unterschiedliche CPU-Leistung.
+- Unterschiedliche GPU-Leistung.
+- Unterschiedlichen Arbeitsspeicher.
+- Begrenzten Gerätespeicher.
+- Akkubelastung.
+- Thermische Drosselung.
+- Android Lifecycle.
+- Hintergrundverarbeitung.
+- Prozessbeendigung.
+- Wiederaufnahme unterbrochener Jobs.
+
+Implementiere:
+
+- Lazy Loading.
+- Bounded Caches.
+- Image Downsampling.
+- Thumbnail Generation.
+- Feature Caching.
+- Incremental Processing.
+- Background Jobs.
+- Cancellation.
+- Checkpoints.
+- Resource Cleanup.
+
+Verwende keine unbeschränkten In-Memory-Bildsammlungen.
+
+Definiere konfigurierbare Qualitätsprofile:
+
+- Economy.
+- Balanced.
+- High Quality.
+
+Führe Benchmarks für alle relevanten Profile durch.
+
+---
+
+# 43. Processing Job Management
+
+Verwende eine persistente Job-Verwaltung.
+
+Mögliche Job States:
+
+- Pending.
+- Running.
+- Paused.
+- Cancelled.
+- Completed.
+- Failed.
+- Retry Pending.
+
+Unterstütze:
+
+- Wiederaufnahme.
+- Abbruch.
+- Fehlerdiagnose.
+- Tatsächliche Fortschrittsanzeige.
+- Checkpoints.
+- Retry.
+- Persistente Job-Metadaten.
+
+Prüfe die Android-spezifischen Anforderungen für langlaufende Hintergrund- und Foreground-Verarbeitung.
+
+Die App muss bei einem Prozessabbruch einen konsistenten Projektzustand behalten.
+
+---
+
+# 44. Fehlerbehandlung
+
+Definiere verständliche Fehlerkategorien.
+
+Beispiele:
+
+- CAMERA_NOT_AVAILABLE.
+- CAMERA_PERMISSION_DENIED.
+- SENSOR_NOT_AVAILABLE.
+- INSUFFICIENT_OVERLAP.
+- INSUFFICIENT_FEATURES.
+- IMAGE_TOO_BLURRY.
+- IMAGE_OVEREXPOSED.
+- REGISTRATION_FAILED.
+- POSE_ESTIMATION_FAILED.
+- INVALID_GEOMETRY.
+- RECONSTRUCTION_FAILED.
+- INSUFFICIENT_MEMORY.
+- INSUFFICIENT_STORAGE.
+- MEDIA_NOT_FOUND.
+- PROJECT_CORRUPTED.
+- IMPORT_FAILED.
+- EXPORT_FAILED.
+
+Jeder Fehler benötigt:
+
+- Error Code.
+- Technische Beschreibung.
+- Benutzerfreundliche Beschreibung.
+- Severity.
+- Recoverability.
+- Empfohlene Maßnahme.
+- Logging Context.
+
+Zeige keine unnötigen Stacktraces in der normalen Benutzeroberfläche.
+
+---
+
+# 45. Internationalisierung
+
+Implementiere Android String Resources.
+
+Keine fest codierten UI-Texte.
+
+Initiale Sprachen:
+
+- Deutsch.
+- Englisch.
+
+Bereite weitere Sprachen vor:
+
+- Französisch.
+- Italienisch.
+- Spanisch.
+
+Unterstütze:
+
+- System Language.
+- User Override.
+- Regionale Datumsformate.
+- Regionale Zahlenformate.
+- Unicode.
+- Unterschiedliche Textlängen.
+
+Technische Bezeichner im Quellcode bleiben englisch.
+
+---
+
+# 46. Teststrategie
+
+Implementiere eine mehrstufige QA-Strategie.
+
+## Unit Tests
+
+- Koordinatentransformationen.
+- Quaternionen.
+- Bildorientierung.
+- Graphalgorithmen.
+- Hotspot-Koordinaten.
+- Datenvalidierung.
+- Projektmanifest.
+- Dateipfade.
+- Prüfsummen.
+
+## Integration Tests
+
+- Kamera und Speicherung.
+- Sensorik und Zeitstempel.
+- Feature Detection und Matching.
+- Registrierung und Graph.
+- Rekonstruktion und Viewer.
+- Hotspots und Medien.
+- Datenbank und Dateisystem.
+- Import und Export.
+
+## UI Tests
+
+- Projekt erstellen.
+- Aufnahme starten.
+- Fotografien erfassen.
+- Projekt speichern.
+- Projekt öffnen.
+- Navigation.
+- Hotspot erstellen.
+- Hotspot bearbeiten.
+- Layer filtern.
+- Projekt exportieren.
+
+## Regression Tests
+
+- Bekannte Bilddatensätze.
+- Wiederkehrende Muster.
+- Unterschiedliche Bildorientierungen.
+- Fehlende Überlappungen.
+- Unterschiedliche Auflösungen.
+- Loop Closure.
+- Unterbrochene Verarbeitung.
+- Beschädigte Projektdateien.
+
+## Performance Tests
+
+- Feature Detection Runtime.
+- Matching Runtime.
+- Reconstruction Runtime.
+- Speicherverbrauch.
+- Rendering FPS.
+- Navigation Latency.
+- Startup Time.
+- Export Runtime.
+
+Verwende reproduzierbare Testdatensätze.
+
+---
+
+# 47. Verbindliche praktische Testfälle
+
+## TC-001 – Freeform Mixed Orientation
+
+Erstelle zwölf Fotografien:
+
+- Eine zentrale Fotografie.
+- Drei Fotografien nach links.
+- Zwei Fotografien nach oben.
+- Vier Fotografien in eine weitere Richtung.
+- Zwei ergänzende Fotografien.
+
+Verwende gemischtes Hoch- und Querformat.
+
+Erwartung:
+
+- Originalbilder bleiben erhalten.
+- Keine erzwungene Rasteranordnung.
+- Geeignete Bilder werden automatisch registriert.
+- Navigation zwischen verbundenen Bildern ist möglich.
+- Fehlende Bereiche bleiben zulässig.
+
+## TC-002 – Spatial Walk
+
+Fotografiere einen Flur an mehreren Kamerastandpunkten.
+
+Erwartung:
+
+- Unterschiedliche Kamerapositionen werden erkannt.
+- Vorwärtsnavigation funktioniert.
+- Rückwärtsnavigation funktioniert.
+- Perspektivische Übergänge werden soweit geometrisch möglich erzeugt.
+
+## TC-003 – Branching Walk
+
+Fotografiere einen Flur mit einer seitlichen Abzweigung.
+
+Erwartung:
+
+- Der Spatial Image Graph enthält eine Verzweigung.
+- Beide Wege können erkundet werden.
+- Rückkehr zum Ausgangspunkt ist möglich.
+
+## TC-004 – Stationary Panorama
+
+Erstelle mehrere Bilder von einem festen Aufnahmestandpunkt.
+
+Erwartung:
+
+- Geeignete Bilder werden zusammengeführt.
+- Horizontale und vertikale Navigation funktioniert.
+- Unvollständige Bereiche werden nicht künstlich ergänzt.
+
+## TC-005 – Loop Closure
+
+Kehre nach mehreren Aufnahmen zum Ausgangspunkt zurück.
+
+Erwartung:
+
+- Die Anwendung erkennt eine mögliche Verbindung.
+- Die Verbindung wird geometrisch überprüft.
+- Falsche Verbindungen werden abgelehnt.
+
+## TC-006 – Hotspot Multimedia
+
+Erstelle einen Hotspot mit:
+
+- Titel.
+- Text.
+- URL.
+- Bild.
+- Audiodatei.
+- PDF.
+
+Erwartung:
+
+- Alle Inhalte werden korrekt gespeichert.
+- Lokale Inhalte sind offline verfügbar.
+- Die URL wird nur bei Benutzerinteraktion geöffnet.
+
+## TC-007 – Project Extension
+
+Öffne ein bestehendes Projekt und ergänze weitere Bilder.
+
+Erwartung:
+
+- Originalbilder bleiben unverändert.
+- Hotspots bleiben erhalten.
+- Neue Bilder werden integriert.
+- Fehlgeschlagene Registrierungen beschädigen das Projekt nicht.
+
+## TC-008 – Offline Operation
+
+Aktiviere den Flugmodus.
+
+Erwartung:
+
+- Kamera funktioniert.
+- Aufnahme funktioniert.
+- Lokale Verarbeitung funktioniert im unterstützten Umfang.
+- Viewer funktioniert.
+- Lokale Hotspots funktionieren.
+- Projektverwaltung funktioniert.
+
+## TC-009 – Interrupted Processing
+
+Unterbrich die Anwendung während einer Rekonstruktion.
+
+Erwartung:
+
+- Das Projekt bleibt konsistent.
+- Der Jobstatus bleibt nachvollziehbar.
+- Die Verarbeitung kann wieder aufgenommen oder kontrolliert neu gestartet werden.
+
+## TC-010 – Export and Import
+
+Exportiere ein Projekt und importiere es erneut.
+
+Erwartung:
+
+- Originalbilder sind vollständig vorhanden.
+- Graphbeziehungen sind erhalten.
+- Hotspots sind erhalten.
+- Annotationen sind erhalten.
+- Medien sind vorhanden.
+- Prüfsummen sind gültig.
+
+---
+
+# 48. Vorläufige Quality Gates
+
+Definiere folgende Zielwerte als Ausgangspunkt für Benchmarks.
+
+- Originalbildintegrität: 100 Prozent.
+- Offline-Navigation: vollständig.
+- Unterstützte Bildorientierungen: Portrait, Landscape, Mixed.
+- Erfolgreiche Registrierung geeigneter Testbilder: mindestens 95 Prozent.
+- Median des Reprojektionsfehlers bei geeigneten Testdaten: Zielwert maximal 1 Pixel.
+- Rendering: Zielwert mindestens 30 FPS auf einem definierten Referenzgerät.
+- Navigationsreaktionszeit bei geladenen Bildern: Zielwert maximal 200 Millisekunden.
+- Projektimport und Projektexport: vollständige Integrität.
+- Datenverlust bei fehlgeschlagenen Jobs: keiner.
+- Unbehandelte kritische Fehler: keine.
+
+Diese Werte sind Entwicklungsziele und keine garantierten Ergebnisse.
+
+Definiere Testbedingungen, Referenzgeräte, Bildauflösungen, Projektgrößen und Messmethoden.
+
+Verändere Zielwerte nicht stillschweigend, um einen Test als bestanden auszugeben.
+
+---
+
+# 49. Photosynth Parity Assessment
+
+Erstelle eine Referenzmatrix mit folgenden Spalten:
+
+- Requirement ID.
+- Original Feature.
+- Evidence.
+- Original Behavior.
+- PhotoSpatial Implementation.
+- Acceptance Test.
+- Test Result.
+- Similarity Assessment.
+- Limitation.
+- Status.
+
+Bewerte getrennt:
+
+- Aufnahmeerlebnis.
+- Freie Bildanordnung.
+- Live-Visualisierung.
+- Automatische Aufnahme.
+- Ghost Images.
+- Bildregistrierung.
+- Fotografischer Realismus.
+- Navigation.
+- Perspektivische Übergänge.
+- Zoom.
+- Projektverwaltung.
+- Bedienbarkeit.
+
+Unterscheide Originalfunktionen von neu hinzugefügten Funktionen.
+
+Hotspots und weitere Erweiterungen dürfen fehlende Originalfunktionen nicht rechnerisch kompensieren.
+
+Kennzeichne nicht überprüfbare Referenzfunktionen als Unknown.
+
+---
+
+# 50. Entwicklungsroadmap
+
+## v0.0.1 – Android Foundation
+
+- Native Android-Projektstruktur.
+- Kotlin.
+- Jetpack Compose.
+- Gradle.
+- App Navigation.
+- Home Screen.
+- Library Screen.
+- Settings Screen.
+- Room Foundation.
+- Projektverwaltung.
+- Logging.
+- Tests.
+- Dokumentation.
+
+## v0.0.2 – Camera and Sensors
+
+- CameraX.
+- Live Preview.
+- Manuelle Aufnahme.
+- Originalbildspeicherung.
+- EXIF.
+- Sensorik.
+- Portrait und Landscape.
+
+## v0.0.3 – Freeform Capture
+
+- Ghost Images.
+- Capture Canvas.
+- Capture Hints.
+- Mixed Orientation.
+- Aufnahmehistorie.
+- Undo.
+- Qualitätsprüfung.
+
+## v0.0.4 – Image Registration
+
+- OpenCV.
+- Feature Detection.
+- Feature Matching.
+- Geometric Verification.
+- Registrierungsstatus.
+- Automatische Aufnahmeunterstützung.
+
+## v0.0.5 – Spatial Image Graph
+
+- Spatial Nodes.
+- Navigation Edges.
+- Graph Persistence.
+- Richtungsbeziehungen.
+- Automatische Nachbarschaftserkennung.
+
+## v0.0.6 – Camera Pose and Reconstruction
+
+- Relative Pose.
+- Triangulation.
+- Incremental Reconstruction.
+- Loop Closure Baseline.
+- Rekonstruktionsdiagnostik.
+
+## v0.0.7 – Spatial Viewer
+
+- Interaktive Navigation.
+- Vorwärts.
+- Rückwärts.
+- Seitwärts.
+- Blickrichtungswechsel.
+- Mixed Format.
+- Originalbildanzeige.
+
+## v0.0.8 – Perspective Transitions
+
+- Geometric Warping.
+- Pose-aware Transitions.
+- Kontrollierte Fallbacks.
+- Rendering-Optimierung.
+
+## v0.0.9 – Panorama and Deep Zoom
+
+- Partielle Panoramen.
+- Sphärische Panoramen.
+- Stitching.
+- Image Pyramids.
+- Tile Loading.
+
+## v0.0.10 – Hotspot Engine
+
+- Text.
+- URL.
+- Markierungen.
+- Bilder.
+- Navigation.
+- Image Anchors.
+- Panorama Anchors.
+
+## v0.0.11 – Multimedia and Annotation
+
+- Audio.
+- Sprachaufnahme.
+- Video.
+- PDF.
+- Kombinierte Hotspots.
+- Grafische Annotationen.
+
+## v0.0.12 – Advanced Anchoring and Layers
+
+- Spatial Anchors, soweit validiert.
+- Layer Manager.
+- Hotspot Filter.
+- Projekterweiterung.
+
+## v0.0.13 – Import and Export
+
+- Portables Projektformat.
+- Manifest.
+- Prüfsummen.
+- Import.
+- Export.
+- Integritätsprüfung.
+
+## v0.0.14 – Performance and Security
+
+- Benchmarks.
+- Speicheroptimierung.
+- Ressourcenmanagement.
+- Datenschutz.
+- Security Tests.
+
+## v0.0.15 – Photosynth Parity Assessment
+
+- Referenzmatrix.
+- End-to-End Tests.
+- Gerätevalidierung.
+- User Experience Assessment.
+- Fehlerkorrekturen.
+
+## v1.0.0 – Production Release
+
+Nur nach erfolgreicher Abnahme der verbindlichen Kernanforderungen.
+
+---
+
+# 51. Explizit zurückgestellte Funktionen
+
+Implementiere in der ersten Produktgeneration keine der folgenden Funktionen:
+
+- Historische Bildsuche.
+- Historische Archivrecherche.
+- Historische Bildüberlagerung.
+- Rephotografie.
+- Historische Zeitachsen.
+- Automatische historische Ortsidentifikation.
+- Generative KI.
+- Gaussian Splatting.
+- NeRF.
+- HDC.
+- Cloud Collaboration.
+- Benutzerkonten.
+- Social Network.
+- Marketplace.
+- Abonnements.
+- Verpflichtendes Backend.
+- Verpflichtende Webanwendung.
+
+Diese Funktionen dürfen im Product Backlog dokumentiert werden.
+
+Sie dürfen die Entwicklung der Kernfunktionalität nicht verzögern.
+
+---
+
+# 52. Dokumentationsstandard
+
+Erstelle und pflege mindestens folgende Dokumente:
+
+- PS-VIS-001 – Product Vision.
+- PS-REF-001 – Original Photosynth Reference Analysis.
+- PS-REQ-001 – Functional Requirements.
+- PS-NFR-001 – Non-Functional Requirements.
+- PS-ARC-001 – Software Architecture.
+- PS-ARC-002 – Native Computer Vision Architecture.
+- PS-DAT-001 – Database and Data Model.
+- PS-MATH-001 – Mathematical Foundations.
+- PS-ALG-001 – Feature Detection and Matching.
+- PS-ALG-002 – Geometric Registration.
+- PS-ALG-003 – Spatial Graph.
+- PS-ALG-004 – Camera Reconstruction.
+- PS-ALG-005 – Image Projection and Transitions.
+- PS-UI-001 – GUI Design System.
+- PS-UI-002 – Screen Specifications.
+- PS-HOT-001 – Hotspot Architecture.
+- PS-SEC-001 – Security and Privacy.
+- PS-QA-001 – Test Strategy.
+- PS-QA-002 – Acceptance Criteria.
+- PS-PERF-001 – Performance Benchmarks.
+- PS-FMT-001 – Portable Project Format.
+- PS-OPS-001 – Build and Deployment.
+- PS-USER-001 – User Guide.
+
+Verwende Markdown.
+
+Dokumentiere Architekturentscheidungen als Architecture Decision Records.
+
+Jede technische Entscheidung soll enthalten:
+
+- Kontext.
+- Entscheidung.
+- Alternativen.
+- Begründung.
+- Konsequenzen.
+- Risiken.
+- Status.
+
+---
+
+# 53. Entwicklungs- und Release-Regeln
+
+Arbeite inkrementell.
+
+Erstelle nicht die gesamte Anwendung in einem einzigen unkontrollierten Generierungsschritt.
+
+Für jede Version:
+
+1. Anforderungen definieren.
+2. Architektur prüfen.
+3. Implementierungsumfang festlegen.
+4. Quellcode erstellen.
+5. Build durchführen, sofern eine geeignete Umgebung verfügbar ist.
+6. Tests durchführen.
+7. Fehler analysieren.
+8. Fehler korrigieren.
+9. Dokumentation aktualisieren.
+10. Changelog aktualisieren.
+11. Acceptance Report erstellen.
+12. Nächsten Entwicklungsschritt vorbereiten.
+
+Verwende Semantic Versioning.
+
+Verwende Git.
+
+Erstelle nachvollziehbare Commits.
+
+Erhalte funktionierende Zwischenstände.
+
+Verwende keine destruktiven Änderungen an bereits funktionierenden Modulen ohne nachvollziehbaren Grund.
+
+---
+
+# 54. Verbotene Implementierungspraktiken
+
+Erzeuge keine:
+
+- Simulierte Kamera als Ersatz für die echte Kamera.
+- Zufälligen Kamerapositionen als Ersatz für Pose Estimation.
+- Zufälligen Graphen als Ersatz für räumliche Rekonstruktion.
+- Fest codierten Bildverknüpfungen als Ersatz für Feature Matching.
+- Zeitgesteuerten Fortschrittsbalken als Ersatz für reale Verarbeitung.
+- Erfundenen Benchmark-Ergebnisse.
+- Erfundenen Testergebnisse.
+- Leeren Methoden mit vorgetäuschtem Erfolg.
+- Funktionslosen Bedienelemente.
+- Nicht dokumentierten Cloud-Aufrufe.
+- Versteckten Datenübertragungen.
+- Web-Wrapper als Ersatz für eine native Android-Anwendung.
+
+Mocks und Test Doubles sind ausschließlich für klar gekennzeichnete Tests und Entwicklungsprototypen zulässig.
+
+Ein nicht implementiertes Modul muss als Not Implemented gekennzeichnet werden.
+
+Ein nicht ausgeführter Test muss als NOT RUN gekennzeichnet werden.
+
+---
+
+# 55. Definition of Done
+
+Eine Funktion gilt nur als fertig, wenn:
+
+- Der Quellcode vorhanden ist.
+- Die Funktion in die Anwendung integriert ist.
+- Relevante Fehler behandelt werden.
+- Die Benutzeroberfläche tatsächlich funktioniert.
+- Die Daten persistent gespeichert werden, soweit erforderlich.
+- Tests vorhanden sind.
+- Tests tatsächlich ausgeführt und bestanden wurden.
+- Die Dokumentation aktuell ist.
+- Bekannte Einschränkungen dokumentiert sind.
+- Keine kritischen Sicherheitsprobleme bekannt sind.
+
+Ein visuell überzeugender Prototyp ist keine abgeschlossene Implementierung.
+
+---
+
+# 56. Erster konkreter Arbeitsauftrag
+
+Beginne jetzt ausschließlich mit Phase 0 und Version v0.0.1.
+
+Erstelle noch keine vollständige Computer-Vision-Engine.
+
+Erstelle noch keine simulierte räumliche Rekonstruktion.
+
+Liefere zunächst:
+
+1. Executive Summary.
+2. Analyse der beigefügten Originalreferenzen.
+3. Konsolidierten funktionalen Anforderungskatalog.
+4. Abgrenzung zwischen belegten Originalfunktionen und neuen Anforderungen.
+5. Technische Machbarkeitsanalyse.
+6. Native Android-Zielarchitektur.
+7. Auswahl und Begründung des Technologiestacks.
+8. Android-Kompatibilitätsmatrix.
+9. Repository-Struktur.
+10. Datenmodell für v0.0.1.
+11. GUI-Navigationskonzept.
+12. Architecture Decision Records.
+13. Initialen Product Backlog.
+14. Risikoregister.
+15. Teststrategie.
+16. Implementierungsplan für v0.0.1.
+17. Vollständigen initialen Android-Quellcode.
+18. Gradle-Konfiguration.
+19. AndroidManifest.
+20. README.
+21. Build-Anleitung.
+22. Test-Anleitung.
+23. Installationsanleitung für ein physisches Android-Gerät.
+24. Acceptance Report.
+
+Verwende stabile, miteinander kompatible Abhängigkeiten.
+
+Prüfe Bibliotheksversionen anhand verfügbarer offizieller Dokumentation.
+
+Erfinde keine Versionsnummern.
+
+Wenn deine aktuelle Ausführungsumgebung keine native Android-Projektgenerierung oder keinen Android-Build unterstützt, erkläre diese Einschränkung ausdrücklich.
+
+Erstelle in diesem Fall vollständige, exportierbare Android-Studio-Projektdateien beziehungsweise deren Quellcode.
+
+Weiche nicht eigenmächtig auf eine Webanwendung aus.
+
+Die erste lauffähige Version soll folgende Funktionen enthalten:
+
+- Native Android-App startet.
+- Home Screen wird angezeigt.
+- Navigation zwischen Home, Library und Settings funktioniert.
+- Ein lokales Projekt kann erstellt werden.
+- Ein lokales Projekt kann gespeichert werden.
+- Ein Projekt kann erneut geöffnet werden.
+- Die Datenbank ist persistent.
+- Die App benötigt keine Internetverbindung.
+- Die grundlegende Architektur ist dokumentiert.
+
+Nach Abschluss von v0.0.1:
+
+- Stoppe die weitere Feature-Implementierung.
+- Erstelle einen Statusbericht.
+- Liste offene Findings auf.
+- Liste tatsächlich ausgeführte Tests auf.
+- Liste nicht ausgeführte Tests auf.
+- Schlage die nächsten konkreten Schritte für v0.0.2 vor.
+- Warte auf die fachliche Freigabe.
+
+Beginne jetzt mit Phase 0.
+
+**END OF MASTER SPECIFICATION**

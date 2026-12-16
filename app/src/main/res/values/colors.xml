@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ps_deep_forest">#FF104C39</color>
+    <color name="ps_spatial_green">#FF00875A</color>
+    <color name="ps_capture_green">#FF72B62D</color>
+    <color name="ps_lime">#FFC5DC36</color>
+    <color name="ps_carbon">#FF121212</color>
+    <color name="ps_obsidian">#FF0A0C0B</color>
+    <color name="ps_white">#FFFFFFFF</color>
+</resources>

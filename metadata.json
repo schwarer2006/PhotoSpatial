@@ -1,0 +1,6 @@
+{
+  "name": "PhotoSpatial",
+  "description": "Native offline-first Android application for freeform spatial photography and interactive spatial image graphs (v0.0.1 Foundation).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

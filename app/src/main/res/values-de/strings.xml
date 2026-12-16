@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PhotoSpatial</string>
+    <string name="brand_claim">CAPTURE. CONNECT. EXPLORE.</string>
+    <string name="brand_mark_cd">PhotoSpatial geometrisches Blenden-Logo</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Start</string>
+    <string name="nav_library">Bibliothek</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="cd_navigate_back">Zurück</string>
+
+    <!-- Home Screen -->
+    <string name="home_subtitle">Räumliche Fotografie-Umgebung</string>
+    <string name="home_capture_section">aufnahme</string>
+    <string name="home_capture_card_title">Neues Spatial-Projekt</string>
+    <string name="home_capture_card_subtitle">Lokalen Offline-Arbeitsbereich für freie Aufnahmesitzungen anlegen</string>
+    <string name="home_capture_tap_to_start">Tippen zum Erstellen</string>
+    <string name="home_recent_section">aktuelle projekte</string>
+    <string name="home_view_all_library">Bibliothek öffnen</string>
+    <string name="home_empty_recent_title">Noch keine Projekte</string>
+    <string name="home_empty_recent_body">Erstelle dein erstes lokales PhotoSpatial-Projekt, um räumliche Sitzungen und Metadaten offline zu verwalten.</string>
+    <string name="home_offline_badge">Offline-First • Lokales SQLite</string>
+    <string name="home_roadmap_title">Basis-Release v0.0.1</string>
+    <string name="home_roadmap_body">Projektpersistenz, Markenarchitektur und Einstellungen sind aktiv. Die CameraX-Aufnahme-Engine folgt in v0.0.2.</string>
+
+    <!-- New Project Screen -->
+    <string name="new_project_title">neues projekt</string>
+    <string name="new_project_name_label">Projektname *</string>
+    <string name="new_project_name_placeholder">z. B. Innenhof Alte Bibliothek</string>
+    <string name="new_project_name_error">Bitte einen Projektnamen eingeben.</string>
+    <string name="new_project_description_label">Beschreibung</string>
+    <string name="new_project_description_placeholder">Hinweise zur räumlichen Abdeckung oder Umgebung</string>
+    <string name="new_project_location_label">Aufnahmeort</string>
+    <string name="new_project_location_placeholder">z. B. München, Gebäude A</string>
+    <string name="new_project_author_label">Autor</string>
+    <string name="new_project_author_placeholder">Name des Fotografen (optional)</string>
+    <string name="new_project_tags_label">Tags (kommagetrennt)</string>
+    <string name="new_project_tags_placeholder">Architektur, Innenraum, Hof</string>
+    <string name="new_project_license_label">Freigabelizenz</string>
+    <string name="new_project_create_cta">Projekt erstellen &amp; öffnen</string>
+
+    <!-- Library Screen -->
+    <string name="library_title">bibliothek</string>
+    <string name="library_search_placeholder">Projekte, Orte, Tags suchen…</string>
+    <string name="library_filter_all">Alle</string>
+    <string name="library_filter_active">Aktiv</string>
+    <string name="library_filter_archived">Archiviert</string>
+    <string name="library_sort_recent">Aktuell</string>
+    <string name="library_sort_name">A–Z</string>
+    <string name="library_empty_title">Bibliothek ist leer</string>
+    <string name="library_empty_body">Erstellte Projekte werden lokal auf diesem Gerät gespeichert und bleiben offline verfügbar.</string>
+    <string name="library_no_match">Keine Projekte für diesen Filter gefunden.</string>
+    <string name="library_fab_create">Projekt erstellen</string>
+
+    <!-- Project Properties / Opened Project Screen -->
+    <string name="project_detail_title">projekteigenschaften</string>
+    <string name="project_not_found">Projekt wurde nicht gefunden.</string>
+    <string name="project_integrity_verified">Manifest SHA-256 verifiziert</string>
+    <string name="project_integrity_warning">Manifestprüfung ausstehend</string>
+    <string name="project_save_changes">Eigenschaften speichern</string>
+    <string name="project_saved_feedback">Projekteigenschaften gespeichert</string>
+    <string name="project_duplicate">Duplizieren</string>
+    <string name="project_archive">Archivieren</string>
+    <string name="project_unarchive">Wiederherstellen</string>
+    <string name="project_delete">Löschen</string>
+    <string name="project_delete_confirm_title">Projekt dauerhaft löschen?</string>
+    <string name="project_delete_confirm_body">Alle lokalen Datenbankeinträge und Projektordner für „%1$s“ werden entfernt.</string>
+    <string name="project_confirm_cancel">Abbrechen</string>
+    <string name="project_confirm_delete">Löschen</string>
+    <string name="project_meta_created">Erstellt</string>
+    <string name="project_meta_updated">Geändert</string>
+    <string name="project_meta_storage">Speicherbedarf</string>
+    <string name="project_meta_sessions">Aufnahmesitzungen</string>
+    <string name="project_meta_nodes_edges">Knoten / Kanten</string>
+    <string name="project_meta_schema">Schema / App</string>
+    <string name="project_capture_next_version">Live CameraX Capture &amp; Spatial Canvas werden in v0.0.2–v0.0.3 an diesen Arbeitsbereich angebunden (Not Implemented in v0.0.1).</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">einstellungen</string>
+    <string name="settings_section_capture">Aufnahme &amp; Sensorik</string>
+    <string name="settings_capture_hints">Aufnahmehinweise</string>
+    <string name="settings_capture_hints_desc">Ausrichtungs- und Überlappungshinweise während der Aufnahme anzeigen</string>
+    <string name="settings_autosave_originals">Originale automatisch sichern</string>
+    <string name="settings_autosave_originals_desc">Unbeschnittene Originalbilder in voller Auflösung lokal erhalten</string>
+    <string name="settings_location_services">Standortdienste</string>
+    <string name="settings_location_services_desc">Optionale GPS-Koordinaten für neue Projekte erfassen (standardmäßig aus)</string>
+    <string name="settings_gyroscope">Gyroskop-Ausrichtung</string>
+    <string name="settings_gyroscope_desc">IMU-Quaternionen als Initialisierungshilfe für die Bildregistrierung nutzen</string>
+
+    <string name="settings_section_processing">Qualität &amp; Lizenzierung</string>
+    <string name="settings_quality_profile">Verarbeitungsprofil</string>
+    <string name="settings_quality_economy">Economy (Schnell, wenig Speicher)</string>
+    <string name="settings_quality_balanced">Balanced (Empfohlen)</string>
+    <string name="settings_quality_high">High Quality (Maximale Details)</string>
+    <string name="settings_sharing_license">Standardlizenz</string>
+
+    <string name="settings_section_appearance">Darstellung &amp; Sprache</string>
+    <string name="settings_theme_mode">Erscheinungsbild</string>
+    <string name="settings_theme_dark">Dunkel (Carbon)</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_system">Systemstandard</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_system">Systemstandard</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_de">Deutsch</string>
+
+    <string name="settings_section_diagnostics">Diagnose &amp; Datenschutz</string>
+    <string name="settings_view_logs">Lokales Diagnoseprotokoll</string>
+    <string name="settings_view_logs_desc">Offline-Ereignisprotokoll ausschließlich im Gerätespeicher ansehen</string>
+    <string name="settings_restore_defaults">Standardwerte wiederherstellen</string>
+    <string name="settings_restore_defaults_desc">Alle Einstellungen auf Werksvorgaben zurücksetzen</string>
+    <string name="settings_offline_notice">Keine Telemetrie. Kein Cloud-Konto erforderlich. Alle Projektdaten bleiben ausschließlich auf dem Gerät.</string>
+    <string name="settings_version_label">PhotoSpatial v%1$s (Phase 0 Foundation)</string>
+
+    <!-- Licenses -->
+    <string name="license_cc_by_nc_nd">Namensnennung, Nicht-kommerziell, Keine Bearbeitung</string>
+    <string name="license_cc_by_nc_sa">Namensnennung, Nicht-kommerziell, Weitergabe unter gleichen Bedingungen</string>
+    <string name="license_cc_by">Namensnennung (CC BY)</string>
+    <string name="license_all_rights">Alle Rechte vorbehalten</string>
+
+    <!-- Statuses -->
+    <string name="status_draft">Entwurf</string>
+    <string name="status_captured">Erfasst</string>
+    <string name="status_processing">Verarbeitung</string>
+    <string name="status_ready">Bereit</string>
+    <string name="status_archived">Archiviert</string>
+
+    <string name="common_on">ein</string>
+    <string name="common_off">aus</string>
+    <string name="common_close">Schließen</string>
+</resources>

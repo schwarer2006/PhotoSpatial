@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <title>PhotoSpatial Logo (horizontal, dark)</title>
+  <defs>
+    <mask id="cut-0">
+      <rect width="1200" height="320" fill="white" />
+      <polygon points="159.55,43.04 210.31,63.35 195.61,138.87 142.19,119.21" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="204.79,85.63 272.04,125.26 252.45,176.72 183.27,139.37" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="189.41,168.01 237.75,152.35 245.44,228.70 199.21,245.71" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="115.56,196.20 207.57,217.32 198.87,266.76 109.86,245.41" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="60.54,170.42 111.56,159.10 140.92,235.40 90.73,244.29" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="64.56,116.93 130.43,130.91 114.66,184.92 49.05,168.38" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+    </mask>
+    <mask id="cut-1">
+      <rect width="1200" height="320" fill="white" />
+      <polygon points="204.79,85.63 272.04,125.26 252.45,176.72 183.27,139.37" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="189.41,168.01 237.75,152.35 245.44,228.70 199.21,245.71" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="115.56,196.20 207.57,217.32 198.87,266.76 109.86,245.41" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="60.54,170.42 111.56,159.10 140.92,235.40 90.73,244.29" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="64.56,116.93 130.43,130.91 114.66,184.92 49.05,168.38" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+    </mask>
+    <mask id="cut-2">
+      <rect width="1200" height="320" fill="white" />
+      <polygon points="189.41,168.01 237.75,152.35 245.44,228.70 199.21,245.71" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="115.56,196.20 207.57,217.32 198.87,266.76 109.86,245.41" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="60.54,170.42 111.56,159.10 140.92,235.40 90.73,244.29" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="64.56,116.93 130.43,130.91 114.66,184.92 49.05,168.38" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+    </mask>
+    <mask id="cut-3">
+      <rect width="1200" height="320" fill="white" />
+      <polygon points="115.56,196.20 207.57,217.32 198.87,266.76 109.86,245.41" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="60.54,170.42 111.56,159.10 140.92,235.40 90.73,244.29" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="64.56,116.93 130.43,130.91 114.66,184.92 49.05,168.38" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+    </mask>
+    <mask id="cut-4">
+      <rect width="1200" height="320" fill="white" />
+      <polygon points="60.54,170.42 111.56,159.10 140.92,235.40 90.73,244.29" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+      <polygon points="64.56,116.93 130.43,130.91 114.66,184.92 49.05,168.38" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+    </mask>
+    <mask id="cut-5">
+      <rect width="1200" height="320" fill="white" />
+      <polygon points="64.56,116.93 130.43,130.91 114.66,184.92 49.05,168.38" fill="black" stroke="black" stroke-width="4.60" stroke-linejoin="miter" />
+    </mask>
+    <mask id="cut-6">
+      <rect width="1200" height="320" fill="white" />
+    </mask>
+  </defs>
+  <g id="photospatial-mark">
+    <g mask="url(#cut-0)">
+      <polygon points="71.00,100.28 145.99,62.93 159.95,117.82 82.38,153.51" fill="#104C39" />
+    </g>
+    <g mask="url(#cut-1)">
+      <polygon points="159.55,43.04 210.31,63.35 195.61,138.87 142.19,119.21" fill="#00875A" />
+    </g>
+    <g mask="url(#cut-2)">
+      <polygon points="204.79,85.63 272.04,125.26 252.45,176.72 183.27,139.37" fill="#72B62D" />
+    </g>
+    <g mask="url(#cut-3)">
+      <polygon points="189.41,168.01 237.75,152.35 245.44,228.70 199.21,245.71" fill="#C5DC36" />
+    </g>
+    <g mask="url(#cut-4)">
+      <polygon points="115.56,196.20 207.57,217.32 198.87,266.76 109.86,245.41" fill="#00875A" />
+    </g>
+    <g mask="url(#cut-5)">
+      <polygon points="60.54,170.42 111.56,159.10 140.92,235.40 90.73,244.29" fill="#72B62D" />
+    </g>
+    <g mask="url(#cut-6)">
+      <polygon points="64.56,116.93 130.43,130.91 114.66,184.92 49.05,168.38" fill="#C5DC36" />
+    </g>
+  </g>
+  <g id="photospatial-wordmark">
+    <text x="320" y="174" text-anchor="start" font-family="Outfit, Plus Jakarta Sans, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="104" font-weight="600" letter-spacing="-1.5" fill="#FFFFFF">Photo<tspan font-weight="300" fill="#00875A">Spatial</tspan></text>
+  </g>
+</svg>

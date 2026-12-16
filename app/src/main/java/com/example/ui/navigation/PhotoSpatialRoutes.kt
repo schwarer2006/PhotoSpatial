@@ -1,0 +1,12 @@
+package com.example.ui.navigation
+
+object PhotoSpatialRoutes {
+    const val ROUTE_HOME = "home"
+    const val ROUTE_LIBRARY = "library"
+    const val ROUTE_SETTINGS = "settings"
+    const val ROUTE_NEW_PROJECT = "new_project"
+    const val ROUTE_PROJECT_DETAIL = "project/{projectId}"
+    const val ARG_PROJECT_ID = "projectId"
+
+    fun projectDetail(projectId: String): String = "project/$projectId"
+}
