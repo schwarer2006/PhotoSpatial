@@ -66,4 +66,12 @@ data class ImageAssetEntity(
     val sensorAvailable: Boolean,
     @ColumnInfo(name = "captured_at")
     val capturedAt: Long,
+    @ColumnInfo(name = "sha256", defaultValue = "")
+    val sha256: String = "",
+    @ColumnInfo(name = "exif_tag_orientation", defaultValue = "1")
+    val exifTagOrientation: Int = 1,
+    @ColumnInfo(name = "focal_length_mm")
+    val focalLengthMm: Float? = null,
+    @ColumnInfo(name = "sensor_timestamp_ns", defaultValue = "0")
+    val sensorTimestampNs: Long = 0L,
 )

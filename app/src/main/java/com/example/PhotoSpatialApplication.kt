@@ -8,6 +8,8 @@ import com.example.core.data.ProjectRepository
 import com.example.core.data.SettingsRepository
 import com.example.core.database.PhotoSpatialDatabase
 import com.example.core.storage.ProjectStorageManager
+import com.example.core.vision.OpenCVInitializer
+import com.example.core.vision.PanoramaStitchingEngine
 
 class AppContainer(application: Application) {
     val database: PhotoSpatialDatabase by lazy { PhotoSpatialDatabase.build(application) }
@@ -18,6 +20,9 @@ class AppContainer(application: Application) {
     val settingsRepository: SettingsRepository by lazy {
         DataStoreSettingsRepository(context = application)
     }
+    val stitchingEngine: PanoramaStitchingEngine by lazy {
+        PanoramaStitchingEngine(database = database, storageManager = storageManager)
+    }
 }
 
 class PhotoSpatialApplication : Application() {
@@ -27,6 +32,10 @@ class PhotoSpatialApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
-        AppLogger.i("PhotoSpatialApp", "Initialized offline-first container v${BuildConfig.VERSION_NAME}")
+        val cvInfo = OpenCVInitializer.ensureInitialized()
+        AppLogger.i(
+            "PhotoSpatialApp",
+            "Initialized container v${BuildConfig.VERSION_NAME} | OpenCV=${cvInfo.initialized} (${cvInfo.version}, ${cvInfo.loaderMode})",
+        )
     }
 }

@@ -21,8 +21,8 @@
     <string name="home_empty_recent_title">Noch keine Projekte</string>
     <string name="home_empty_recent_body">Erstelle dein erstes lokales PhotoSpatial-Projekt, um räumliche Sitzungen und Metadaten offline zu verwalten.</string>
     <string name="home_offline_badge">Offline-First • Lokales SQLite</string>
-    <string name="home_roadmap_title">Spatial-Capture-Release v0.0.2</string>
-    <string name="home_roadmap_body">CameraX-Aufnahme, IMU-Quaternionen und Geisterbild-Overlay sind aktiv. Lokales Spatial-Graph-Stitching folgt in v0.0.3.</string>
+    <string name="home_roadmap_title">Funktionales Stitching-Release v0.0.3</string>
+    <string name="home_roadmap_body">OpenCV-ORB-Registrierung, perspektivisches Warping, Feather-Blending und interaktiver Panorama-Viewer sind aktiv.</string>
 
     <!-- New Project Screen -->
     <string name="new_project_title">neues projekt</string>
@@ -150,4 +150,32 @@
     <string name="project_captured_photos_title">Aufgenommene Originalfotos (%1$d)</string>
     <string name="project_no_photos_yet">Noch keine Originalfotos aufgenommen. Starte die CameraX-Aufnahme, um Bilder hinzuzufügen.</string>
     <string name="project_delete_photo_cd">Foto löschen</string>
+
+    <!-- OpenCV Stitching & Panorama Viewer (v0.0.3 - Work Package A) -->
+    <string name="processing_title">stitching-arbeitsbereich</string>
+    <string name="processing_start_cta">Panorama erstellen</string>
+    <string name="processing_recalculate_cta">Panorama neu berechnen</string>
+    <string name="processing_open_panorama_cta">Panorama öffnen</string>
+    <string name="processing_add_more_photos_cta">Weitere Fotos hinzufügen</string>
+    <string name="processing_need_two_photos">Mindestens 2 überlappende Fotos aufnehmen, um ein Panorama zu erstellen.</string>
+    <string name="processing_originals_intact">Originale verifiziert (%1$d Dateien, SHA-256 intakt)</string>
+    <string name="processing_originals_issue">Integritätsfehler (%1$d fehlend, %2$d abweichend)</string>
+    <string name="processing_diagnostics_title">Registrierungsdiagnostik</string>
+    <string name="processing_no_runs_yet">Für dieses Projekt wurde noch kein Stitching-Lauf ausgeführt.</string>
+    <string name="processing_opencv_status">OpenCV %1$s (%2$s)</string>
+    <string name="processing_stats_summary">%1$d/%2$d Bilder registriert • %3$d verifizierte Paare • RMSE %4$.2f px</string>
+    <string name="processing_pair_accepted">AKZEPTIERT</string>
+    <string name="processing_pair_rejected">ABGELEHNT</string>
+    <string name="processing_stage_running">Verarbeitung…</string>
+
+    <string name="viewer_title">panorama-viewer</string>
+    <string name="viewer_no_panorama">Für dieses Projekt liegt noch kein Panorama vor.</string>
+    <string name="viewer_fit_screen_cd">An Bildschirm anpassen</string>
+    <string name="viewer_reset_view_cd">Ansicht zurücksetzen</string>
+    <string name="viewer_fullscreen_cd">Vollbild umschalten</string>
+    <string name="viewer_boundaries_cd">Bildgrenzen ein-/ausblenden</string>
+    <string name="viewer_originals_cd">Originalbilder anzeigen</string>
+    <string name="viewer_inspect_original_title">Originalbild-Inspektor</string>
+    <string name="viewer_reference_badge">REF</string>
+    <string name="viewer_canvas_meta">%1$d×%2$d px • %3$d/%4$d Bilder • RMSE %5$.2f px</string>
 </resources>

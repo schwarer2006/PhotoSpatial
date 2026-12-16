@@ -17,10 +17,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoAwesomeMosaic
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Panorama
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.AlertDialog
@@ -62,8 +67,6 @@ import com.example.ui.viewmodel.ProjectDetailUiState
 
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
@@ -80,6 +83,8 @@ fun ProjectDetailScreen(
     onTagsChanged: (String) -> Unit,
     onLicenseChanged: (SharingLicense) -> Unit,
     onCaptureClick: () -> Unit,
+    onCreatePanoramaClick: () -> Unit,
+    onOpenPanoramaClick: () -> Unit,
     onDeletePhotoClick: (String) -> Unit,
     onSaveClick: () -> Unit,
     onDuplicateClick: () -> Unit,
@@ -400,12 +405,87 @@ fun ProjectDetailScreen(
                     )
                 }
 
-                // CameraX Spatial Capture Action + Captured Original Photos Gallery
-                Button(
+                // Panorama & CameraX Spatial Actions
+                if (uiState.activePanorama != null) {
+                    val pano = uiState.activePanorama
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            AsyncImage(
+                                model = File(pano.previewAbsolutePath),
+                                contentDescription = pano.title,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(140.dp)
+                                    .clip(MaterialTheme.shapes.small),
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.viewer_canvas_meta,
+                                    pano.width,
+                                    pano.height,
+                                    pano.registeredImageCount,
+                                    pano.totalImageCount,
+                                    pano.meanRmsePx,
+                                ),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                            Button(
+                                onClick = onOpenPanoramaClick,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp)
+                                    .testTag("project_detail_open_panorama_button"),
+                            ) {
+                                Icon(Icons.Filled.Panorama, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.processing_open_panorama_cta))
+                            }
+                            OutlinedButton(
+                                onClick = onCreatePanoramaClick,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("project_detail_recalculate_panorama_button"),
+                            ) {
+                                Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.processing_recalculate_cta))
+                            }
+                        }
+                    }
+                } else {
+                    Button(
+                        onClick = onCreatePanoramaClick,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .testTag("project_detail_create_panorama_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.AutoAwesomeMosaic,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.processing_start_cta))
+                    }
+                }
+
+                OutlinedButton(
                     onClick = onCaptureClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
+                        .height(50.dp)
                         .testTag("project_detail_capture_button"),
                 ) {
                     Icon(
@@ -414,7 +494,63 @@ fun ProjectDetailScreen(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.capture_start_cta))
+                    Text(
+                        text = if (uiState.capturedPhotos.isEmpty()) {
+                            stringResource(R.string.capture_start_cta)
+                        } else {
+                            stringResource(R.string.processing_add_more_photos_cta)
+                        },
+                    )
+                }
+
+                // Registration Diagnostics Card
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("project_detail_diagnostics_card"),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.processing_diagnostics_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        val run = uiState.latestRun
+                        if (run == null) {
+                            Text(
+                                text = stringResource(R.string.processing_no_runs_yet),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(
+                                    R.string.processing_stats_summary,
+                                    run.registeredImages,
+                                    run.totalImages,
+                                    run.verifiedPairs,
+                                    run.meanRmsePx,
+                                ),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (run.status == "COMPLETED") {
+                                    MaterialTheme.colorScheme.secondary
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                },
+                            )
+                            Text(
+                                text = "${run.status} • ${run.rejectedPairs} rejected pairs • ${run.qualityProfile.name}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
 
                 Surface(

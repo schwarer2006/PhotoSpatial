@@ -49,6 +49,8 @@ import com.example.ui.navigation.PhotoSpatialRoutes
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.NewProjectScreen
+import com.example.ui.screens.PanoramaViewerScreen
+import com.example.ui.screens.ProcessingScreen
 import com.example.ui.screens.ProjectDetailScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SpatialCaptureScreen
@@ -56,6 +58,8 @@ import com.example.ui.theme.PhotoSpatialTheme
 import com.example.ui.viewmodel.HomeViewModel
 import com.example.ui.viewmodel.LibraryViewModel
 import com.example.ui.viewmodel.NewProjectViewModel
+import com.example.ui.viewmodel.PanoramaViewerViewModel
+import com.example.ui.viewmodel.ProcessingViewModel
 import com.example.ui.viewmodel.ProjectDetailViewModel
 import com.example.ui.viewmodel.SettingsViewModel
 import com.example.ui.viewmodel.SpatialCaptureViewModel
@@ -322,6 +326,12 @@ fun PhotoSpatialApp(
                                     onCaptureClick = {
                                         navController.navigate(PhotoSpatialRoutes.capture(projectId))
                                     },
+                                    onCreatePanoramaClick = {
+                                        navController.navigate(PhotoSpatialRoutes.processing(projectId))
+                                    },
+                                    onOpenPanoramaClick = {
+                                        navController.navigate(PhotoSpatialRoutes.panoramaViewer(projectId))
+                                    },
                                     onDeletePhotoClick = vm::deletePhoto,
                                     onSaveClick = vm::saveProperties,
                                     onDuplicateClick = vm::duplicateProject,
@@ -369,12 +379,78 @@ fun PhotoSpatialApp(
                                     onToggleGhost = vm::toggleGhostOverlay,
                                     onGhostOpacityChanged = vm::setGhostOpacity,
                                     onFinishClick = {
-                                        navController.navigate(PhotoSpatialRoutes.projectDetail(projectId)) {
-                                            popUpTo(PhotoSpatialRoutes.ROUTE_CAPTURE) {
-                                                inclusive = true
+                                        val returnedToProcessing = navController.popBackStack(
+                                            route = PhotoSpatialRoutes.ROUTE_PROCESSING,
+                                            inclusive = false,
+                                        )
+                                        if (!returnedToProcessing) {
+                                            navController.navigate(PhotoSpatialRoutes.processing(projectId)) {
+                                                popUpTo(PhotoSpatialRoutes.ROUTE_CAPTURE) {
+                                                    inclusive = true
+                                                }
                                             }
                                         }
                                     },
+                                    onBackClick = { navController.popBackStack() },
+                                )
+                            }
+
+                            composable(
+                                route = PhotoSpatialRoutes.ROUTE_PROCESSING,
+                                arguments = listOf(
+                                    navArgument(PhotoSpatialRoutes.ARG_PROJECT_ID) {
+                                        type = NavType.StringType
+                                    },
+                                ),
+                            ) { entry ->
+                                val projectId = entry.arguments?.getString(PhotoSpatialRoutes.ARG_PROJECT_ID).orEmpty()
+                                val vm: ProcessingViewModel = viewModel(
+                                    key = "processing_$projectId",
+                                    factory = ProcessingViewModel.Factory(
+                                        projectId = projectId,
+                                        projectRepository = container.projectRepository,
+                                        settingsRepository = container.settingsRepository,
+                                        stitchingEngine = container.stitchingEngine,
+                                    ),
+                                )
+                                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                                ProcessingScreen(
+                                    uiState = uiState,
+                                    onSelectProfile = vm::selectProfile,
+                                    onStartStitchingClick = vm::startStitching,
+                                    onOpenPanoramaClick = {
+                                        navController.navigate(PhotoSpatialRoutes.panoramaViewer(projectId))
+                                    },
+                                    onAddMorePhotosClick = {
+                                        navController.navigate(PhotoSpatialRoutes.capture(projectId))
+                                    },
+                                    onBackClick = { navController.popBackStack() },
+                                )
+                            }
+
+                            composable(
+                                route = PhotoSpatialRoutes.ROUTE_PANORAMA_VIEWER,
+                                arguments = listOf(
+                                    navArgument(PhotoSpatialRoutes.ARG_PROJECT_ID) {
+                                        type = NavType.StringType
+                                    },
+                                ),
+                            ) { entry ->
+                                val projectId = entry.arguments?.getString(PhotoSpatialRoutes.ARG_PROJECT_ID).orEmpty()
+                                val vm: PanoramaViewerViewModel = viewModel(
+                                    key = "viewer_$projectId",
+                                    factory = PanoramaViewerViewModel.Factory(
+                                        projectId = projectId,
+                                        projectRepository = container.projectRepository,
+                                    ),
+                                )
+                                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                                PanoramaViewerScreen(
+                                    uiState = uiState,
+                                    onToggleBoundaries = vm::toggleBoundaries,
+                                    onToggleOriginalsStrip = vm::toggleOriginalsStrip,
+                                    onToggleFullscreen = vm::toggleFullscreen,
+                                    onInspectOriginal = vm::inspectOriginal,
                                     onBackClick = { navController.popBackStack() },
                                 )
                             }

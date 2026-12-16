@@ -89,6 +89,9 @@ data class SpatialOrientationSample(
     val pitchDeg: Float = 0f,
     val rollDeg: Float = 0f,
     val sensorAvailable: Boolean = false,
+    val sensorTimestampNs: Long = 0L,
+    val wallClockMs: Long = 0L,
+    val displayRotationDeg: Int = 0,
 )
 
 data class CapturedImageAsset(
@@ -103,5 +106,102 @@ data class CapturedImageAsset(
     val fileSizeBytes: Long,
     val orientation: SpatialOrientationSample,
     val capturedAt: Long,
+    val sha256: String = "",
+    val exifTagOrientation: Int = 1,
+    val focalLengthMm: Float? = null,
 )
 
+enum class StitchingStage(val percent: Int) {
+    IDLE(0),
+    INITIALIZING_OPENCV(5),
+    NORMALIZING_EXIF(15),
+    DETECTING_FEATURES(35),
+    MATCHING_PAIRS(55),
+    ESTIMATING_GEOMETRY(70),
+    WARPING_AND_BLENDING(88),
+    SAVING_OUTPUT(96),
+    COMPLETED(100),
+    FAILED(0),
+}
+
+data class StitchingProgress(
+    val stage: StitchingStage = StitchingStage.IDLE,
+    val percent: Int = 0,
+    val detail: String = "",
+)
+
+data class NormalizedPoint(
+    val x: Double,
+    val y: Double,
+)
+
+data class PairwiseRegistrationDiagnostic(
+    val id: String,
+    val sourceImageId: String,
+    val targetImageId: String,
+    val sourceFileName: String,
+    val targetFileName: String,
+    val rawMatches: Int,
+    val goodMatches: Int,
+    val inliers: Int,
+    val inlierRatio: Float,
+    val reprojectionRmsePx: Double,
+    val accepted: Boolean,
+    val rejectionReason: String,
+    val homography3x3: List<Double>,
+)
+
+data class ImagePlacementTransform(
+    val imageId: String,
+    val fileName: String,
+    val referenceImageId: String,
+    val isReference: Boolean,
+    val homography3x3: List<Double>,
+    val normalizedCorners: List<NormalizedPoint>,
+    val residualErrorPx: Double,
+)
+
+data class PanoramaResult(
+    val id: String,
+    val resultId: String,
+    val runId: String,
+    val projectId: String,
+    val title: String,
+    val imageAbsolutePath: String,
+    val previewAbsolutePath: String,
+    val width: Int,
+    val height: Int,
+    val registeredImageCount: Int,
+    val totalImageCount: Int,
+    val meanRmsePx: Double,
+    val sha256: String,
+    val createdAt: Long,
+    val placements: List<ImagePlacementTransform>,
+)
+
+data class StitchingRunSummary(
+    val runId: String,
+    val projectId: String,
+    val status: String,
+    val qualityProfile: QualityProfile,
+    val referenceImageId: String?,
+    val totalImages: Int,
+    val registeredImages: Int,
+    val verifiedPairs: Int,
+    val rejectedPairs: Int,
+    val meanRmsePx: Double,
+    val message: String,
+    val startedAt: Long,
+    val completedAt: Long?,
+)
+
+data class OriginalIntegrityReport(
+    val totalChecked: Int,
+    val verifiedCount: Int,
+    val missingFiles: List<String>,
+    val checksumMismatches: List<String>,
+    val recoveredOrphans: Int,
+) {
+    val allIntact: Boolean
+        get() = missingFiles.isEmpty() && checksumMismatches.isEmpty()
+}

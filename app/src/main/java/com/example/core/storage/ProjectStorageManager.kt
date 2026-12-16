@@ -6,11 +6,12 @@ import com.example.core.domain.model.SpatialProject
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileInputStream
 import java.security.MessageDigest
 
 /**
  * Manages the portable, versioned on-device directory structure for each SpatialProject.
- * Uses canonical path verification to block path traversal.
+ * Uses canonical path verification to block path traversal and streaming SHA-256 verification.
  */
 class ProjectStorageManager(private val appContext: Context) {
 
@@ -81,15 +82,39 @@ class ProjectStorageManager(private val appContext: Context) {
         return expected == actual
     }
 
-    fun createOriginalPhotoFile(projectId: String, fileName: String): File {
+    fun createOriginalPhotoFile(projectId: String, fileName: String): File =
+        createScopedFile(projectId, "originals", fileName)
+
+    fun createPanoramaFile(projectId: String, fileName: String): File =
+        createScopedFile(projectId, "panoramas", fileName)
+
+    fun createPreviewFile(projectId: String, fileName: String): File =
+        createScopedFile(projectId, "previews", fileName)
+
+    fun saveDiagnosticsReport(projectId: String, fileName: String, content: String): File {
+        val file = createScopedFile(projectId, "diagnostics", fileName)
+        file.writeText(content, Charsets.UTF_8)
+        return file
+    }
+
+    private fun createScopedFile(projectId: String, subdir: String, fileName: String): File {
         val projectDir = resolveProjectDir(projectId)
-        val originalsDir = File(projectDir, "originals").apply { mkdirs() }
+        val targetDir = File(projectDir, subdir).apply { mkdirs() }
         val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
-        val target = File(originalsDir, safeName).canonicalFile
-        require(target.parentFile == originalsDir.canonicalFile) {
+        val target = File(targetDir, safeName).canonicalFile
+        require(target.parentFile == targetDir.canonicalFile) {
             "Path traversal blocked for fileName=$fileName"
         }
         return target
+    }
+
+    fun listOriginalFiles(projectId: String): List<File> {
+        val originalsDir = File(resolveProjectDir(projectId), "originals")
+        if (!originalsDir.exists() || !originalsDir.isDirectory) return emptyList()
+        return originalsDir.listFiles()
+            ?.filter { it.isFile && it.length() > 0L }
+            ?.sortedBy { it.name }
+            .orEmpty()
     }
 
     fun resolveRelativeFile(projectId: String, relativePath: String): File {
@@ -99,6 +124,21 @@ class ProjectStorageManager(private val appContext: Context) {
             "Path traversal blocked for relativePath=$relativePath"
         }
         return target
+    }
+
+    fun copyOriginalFiles(sourceProjectId: String, targetProjectId: String): Map<String, File> {
+        val sourceOriginals = File(resolveProjectDir(sourceProjectId), "originals")
+        val targetOriginals = File(resolveProjectDir(targetProjectId), "originals").apply { mkdirs() }
+        val copied = mutableMapOf<String, File>()
+        sourceOriginals.listFiles()?.filter { it.isFile }?.forEach { src ->
+            val dst = File(targetOriginals, src.name).canonicalFile
+            require(dst.parentFile == targetOriginals.canonicalFile) {
+                "Path traversal blocked while duplicating ${src.name}"
+            }
+            src.copyTo(dst, overwrite = true)
+            copied["originals/${src.name}"] = dst
+        }
+        return copied
     }
 
     fun deleteProjectStorage(projectId: String) {
@@ -114,6 +154,19 @@ class ProjectStorageManager(private val appContext: Context) {
         return dir.walkTopDown()
             .filter { it.isFile }
             .sumOf { it.length() }
+    }
+
+    fun sha256File(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val buffer = ByteArray(64 * 1024)
+        FileInputStream(file).use { input ->
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private fun writeManifest(projectDir: File, project: SpatialProject) {

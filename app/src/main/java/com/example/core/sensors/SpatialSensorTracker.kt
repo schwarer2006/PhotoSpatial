@@ -5,6 +5,8 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.view.Surface
+import android.view.WindowManager
 import com.example.core.domain.model.SpatialOrientationSample
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,13 +14,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlin.math.roundToInt
 
 /**
- * Hardware-aware IMU sensor tracker capturing quaternion and Euler orientation
- * from Android's TYPE_ROTATION_VECTOR (or TYPE_GAME_ROTATION_VECTOR fallback).
+ * Hardware-aware IMU sensor tracker capturing quaternion, precise event.timestamp,
+ * and display-rotation-corrected Euler orientation from TYPE_ROTATION_VECTOR
+ * (or TYPE_GAME_ROTATION_VECTOR fallback).
  */
 class SpatialSensorTracker(context: Context) : SensorEventListener {
 
+    private val appContext = context.applicationContext
+
     private val sensorManager =
-        context.applicationContext.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+        appContext.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+
+    private val windowManager =
+        appContext.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
 
     private val rotationSensor: Sensor? =
         sensorManager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
@@ -32,6 +40,7 @@ class SpatialSensorTracker(context: Context) : SensorEventListener {
     val orientation: StateFlow<SpatialOrientationSample> = _orientation.asStateFlow()
 
     private val rotationMatrix = FloatArray(9)
+    private val remappedMatrix = FloatArray(9)
     private val eulerAngles = FloatArray(3)
     private val quaternion = FloatArray(4)
 
@@ -51,7 +60,23 @@ class SpatialSensorTracker(context: Context) : SensorEventListener {
         ) {
             SensorManager.getQuaternionFromVector(quaternion, event.values)
             SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
-            SensorManager.getOrientation(rotationMatrix, eulerAngles)
+
+            @Suppress("DEPRECATION")
+            val displayRotation = windowManager?.defaultDisplay?.rotation ?: Surface.ROTATION_0
+            val (axisX, axisY, rotationDeg) = when (displayRotation) {
+                Surface.ROTATION_90 -> Triple(SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, 90)
+                Surface.ROTATION_180 -> Triple(SensorManager.AXIS_MINUS_X, SensorManager.AXIS_MINUS_Y, 180)
+                Surface.ROTATION_270 -> Triple(SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X, 270)
+                else -> Triple(SensorManager.AXIS_X, SensorManager.AXIS_Y, 0)
+            }
+
+            val remappedOk = SensorManager.remapCoordinateSystem(
+                rotationMatrix,
+                axisX,
+                axisY,
+                remappedMatrix,
+            )
+            SensorManager.getOrientation(if (remappedOk) remappedMatrix else rotationMatrix, eulerAngles)
 
             val yawDeg = (Math.toDegrees(eulerAngles[0].toDouble()) * 10.0).roundToInt() / 10f
             val pitchDeg = (Math.toDegrees(eulerAngles[1].toDouble()) * 10.0).roundToInt() / 10f
@@ -66,6 +91,9 @@ class SpatialSensorTracker(context: Context) : SensorEventListener {
                 pitchDeg = pitchDeg,
                 rollDeg = rollDeg,
                 sensorAvailable = true,
+                sensorTimestampNs = event.timestamp,
+                wallClockMs = System.currentTimeMillis(),
+                displayRotationDeg = rotationDeg,
             )
         }
     }

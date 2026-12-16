@@ -24,6 +24,9 @@ interface ImageAssetDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertAsset(asset: ImageAssetEntity)
 
+    @androidx.room.Update
+    suspend fun updateAsset(asset: ImageAssetEntity)
+
     @Query("DELETE FROM image_assets WHERE id = :assetId")
     suspend fun deleteAssetById(assetId: String)
 }

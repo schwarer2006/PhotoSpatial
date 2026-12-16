@@ -2,6 +2,20 @@
 
 All notable changes to **PhotoSpatial for Android** are documented in this file.
 
+## [0.0.3] - 2026-12-16
+### Added
+- **Work Package A – Functional Stitching (`PS-CR-001`)**:
+  - Integrated OpenCV `4.9.0` (`org.opencv:opencv:4.9.0` + `OpenCVInitializer`).
+  - Implemented read-only 8-tag EXIF orientation normalization (`ExifNormalizedMatLoader`), CLAHE + ORB feature extraction, Hamming-distance KNN matching, Lowe ratio test, RANSAC homography estimation, and geometric validation (`OpenCVFeatureMatcher`).
+  - Implemented central reference selection, spanning-tree homography composition, and bounded output canvas estimation (`HomographyGraphSolver`).
+  - Implemented perspective warping, validity masks, distance-transform feather blending, transparent unphotographed areas (`alpha = 0` RGBA PNG), dark Carbon `#121212` JPEG preview, and diagnostic JSON output (`PanoramaStitchingEngine`).
+  - Added `ProcessingScreen`/`ProcessingViewModel` (real stage progress, quality profiles, pairwise diagnostics) and `PanoramaViewerScreen`/`PanoramaViewerViewModel` (zoom, pan, double-tap, fit/reset, fullscreen, boundary wireframe overlays, original photo inspector).
+  - Updated capture finish navigation to route into `ProcessingScreen` and enhanced `ProjectDetailScreen` with `Create Panorama`, `Open Panorama`, `Recalculate Panorama`, `Add More Photos`, and registration summary diagnostics.
+- **Database Migration & Stability Fixes**:
+  - Upgraded `PhotoSpatialDatabase` to schema `v3` with non-destructive `MIGRATION_2_3` adding all 13 stitching, spatial-graph, and hotspot tables plus `sha256`, `exif_tag_orientation`, `focal_length_mm`, and `sensor_timestamp_ns` on `image_assets`.
+  - Fixed `duplicateProject` to copy original files/records and added `reconcileAndVerifyOriginals` for orphan recovery and tamper detection.
+  - Added display-rotation coordinate remapping and nanosecond `event.timestamp` capture in `SpatialSensorTracker`.
+
 ## [0.0.2] - 2026-12-15
 ### Added
 - **CameraX Spatial Capture (`SpatialCameraView`, `SpatialCaptureScreen`, `SpatialCaptureViewModel`)**: Live `PreviewView` + `ImageCapture` pipeline, touch-to-focus metering, front/back lens switching, flash mode cycling, previous-frame Ghost Image overlay with adjustable opacity, Photosynth-inspired spatial alignment frame, and runtime `CAMERA` permission handling.
